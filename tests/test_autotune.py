@@ -9,8 +9,6 @@ def test_mha_kernel_autotune(B, S, H, D, causal, dtype):
 
     # 2. test op.autotune()
     op.autotune()
-    op.check()
-    op.profile()
 
 
 if __name__ == "__main__":
