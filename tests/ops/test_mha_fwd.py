@@ -1,10 +1,19 @@
 import argparse
-from top import mha_fwd, mha_fwd_benchmark
+from top import mha_fwd, mha_fwd_benchmark, mha_fwd_kernel
 from top.utils import str2dtype
 
 
 def test_mha_fwd(B, S, H, D, causal, dtype):
     op = mha_fwd(B, H, S, D, causal, dtype)
+    benchmark = mha_fwd_benchmark(B, H, S, D, causal, dtype)
+
+    inputs = benchmark.gen_inputs()
+    benchmark.check(op, *inputs)
+    benchmark.profile(op, *inputs)
+
+
+def test_mha_fwd_sm80(B, S, H, D, causal, dtype):
+    op = mha_fwd(B, H, S, D, causal, dtype, kernel_map={"mha_fwd_kernel": mha_fwd_kernel})
     benchmark = mha_fwd_benchmark(B, H, S, D, causal, dtype)
 
     inputs = benchmark.gen_inputs()
