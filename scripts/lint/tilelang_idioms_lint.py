@@ -11,7 +11,8 @@
   body, where TIR yields a bool rather than the operand.
 - A file-level ``# ruff: noqa`` or ``# flake8: noqa``.
 - ``os.environ`` or ``os.getenv`` in ``src/tileops/``, ``workloads/`` or ``benchmarks/``, and
-  ``monkeypatch.setenv`` in ``tests/`` or ``benchmarks/``; that code takes arguments.
+  ``monkeypatch.setenv`` in ``tests/`` or ``benchmarks/``; that code takes arguments. Vendored
+  baselines keep their upstream environment configuration.
 - TileLang's ``autotune`` reached in ``src/tileops/``, ``workloads/`` or ``benchmarks/``
   outside ``tileops._kernels.autotune``; its cache key leaves out the input supplier.
 - A ``functools`` memo cache in ``src/tileops/_kernels/`` outside
@@ -65,6 +66,7 @@ _DTYPE_POS = {"reinterpret": 1, "cast": 1, "Cast": 0}
 
 # Trees configured by their arguments, and the trees whose tests set arguments.
 _NO_ENV_READ_TREES = (("src", "tileops"), ("workloads",), ("benchmarks",))
+_VENDORED_TREES = (("src", "tileops", "musa", "vendor"),)
 _NO_SETENV_TREES = (("tests",), ("benchmarks",))
 _ENV_READ = (
     "reads the environment — code here is configured by its arguments; "
@@ -101,8 +103,10 @@ _INHERITED = ("_compile", "entry_for", "default_config")
 
 # The CUDA functions a kernel may name in T.call_extern: no T.* intrinsic emits them.
 _EXTERN_TARGETS = {
+    "__musa_gelu_f",
     # div.approx.f32 with no range guard; T.ieee_fdiv rounds exactly.
     "__fdividef",
+    "__fmul_rn",
     # The high 32 bits of a 32x32-bit product.
     "__umulhi",
     # Two 16-bit lanes of a 32-bit word, compared or maxed at once.
@@ -463,7 +467,7 @@ def _in_trees(path: Path, trees: tuple[tuple[str, ...], ...]) -> bool:
 
 def _environment_uses(path: Path, tree: ast.Module) -> list[str]:
     """Environment reads, and ``monkeypatch.setenv`` calls, in the trees that refuse them."""
-    reads = _in_trees(path, _NO_ENV_READ_TREES)
+    reads = _in_trees(path, _NO_ENV_READ_TREES) and not _in_trees(path, _VENDORED_TREES)
     setenv = _in_trees(path, _NO_SETENV_TREES)
     # Every name this file binds to the `os` module, so an alias reads as `os` does.
     modules = {"os"} | {
