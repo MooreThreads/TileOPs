@@ -1,4 +1,4 @@
-"""How a call is timed: the loop around CUPTI activity collection (``tileops._utils.cupti``).
+"""How a call is timed: the loop around CUPTI and MUPTI activity collection.
 
 Every iteration restores the mutable inputs, reads a private eviction buffer, then calls;
 only the call is read. Three prepared calls calibrate the warm-up and repeat counts.
@@ -20,9 +20,9 @@ sample, every sample is measured again unheld and drained, as nvbench runs a lau
 cannot be held (``exec_tag::sync``). ``block_samples`` records the most samples a block
 then held, 0 for none, and ``l2_flush`` whether the samples were held or drained.
 
-The readings come from CUPTI. Another accelerator is timed with torch's device events,
-which bracket each call: its ``timing`` reads ``events``, and the busy time equals the
-latency.
+CUDA readings come from CUPTI. MUSA readings come from MUPTI, with each prepared call
+drained separately. Other accelerators use torch device events, which bracket each call:
+their ``timing`` reads ``events``, and the busy time equals the latency.
 
 A kernel belongs to the iteration whose external correlation id it carries, so nothing
 is inferred from timestamps and a kernel shorter than the host overhead around it is
@@ -45,6 +45,7 @@ from tileops._utils.cupti import (
     AttributionError,
     CUPTIError,
     Sample,
+    attributed_samples,
     collect_attributed,
     l2_flush_buffer,
     reset_persisting_l2_cache,
@@ -80,6 +81,7 @@ _bench_meta = threading.local()
 # are queued with no drain between them.
 _L2_FLUSH_CUDA = "triton-read-evict-last-2x-l2-held"
 _L2_FLUSH_CUDA_DRAINED = "triton-read-evict-last-2x-l2-drained"
+_L2_FLUSH_MUSA = "torch-max-2x-l2-drained"
 _L2_FLUSH_OTHER = "torch-max-2x-l2-undrained"
 
 
@@ -113,8 +115,8 @@ def bench_device() -> torch.device:
 
 
 def _instrument_for(device: torch.device) -> str:
-    """How a call on *device* is timed: ``cupti`` on CUDA, ``events`` on any other device."""
-    return "cupti" if device.type == "cuda" else "events"
+    """The device's activity profiler, or events where no profiler is supported."""
+    return {"cuda": "cupti", "musa": "mupti"}.get(device.type, "events")
 
 
 def _native_output_suppressor():
@@ -180,8 +182,7 @@ def bench_kernel(
     wrote. It enqueues its work on the current stream, the flush's, which orders the two.
 
     Everything runs on *device*, by default :func:`bench_device`. A CUDA device is timed
-    through CUPTI; any other is timed with device events, which neither attribute kernels
-    nor fall back.
+    through CUPTI, a MUSA device through MUPTI, and other devices through events.
 
     ``start_block`` is the ``block_samples`` an earlier reading of the same call on the same
     inputs recorded: the reading starts in blocks of that size, or unheld for 0, rather than
@@ -282,7 +283,29 @@ def _bench_kernel(
     n_warmup = _clamp_iters(dry_run_ms / per_iter_ms, max_iters, min_iters)
     n_repeat = _clamp_iters(repeat_ms / per_iter_ms, max_iters, min_iters)
 
-    if _instrument_for(device) == "events":
+    instrument = _instrument_for(device)
+    if instrument == "mupti":
+        from tileops._utils.mupti import collect_musa_mupti_repeats
+
+        def prepare_musa(_iteration):
+            _reset_and_flush()
+            torch.accelerator.synchronize()
+
+        for iteration in range(n_warmup):
+            prepare_musa(iteration)
+            _call_raw()
+        torch.accelerator.synchronize()
+        with _native_output_suppressor():
+            kernels, iterations, dropped = collect_musa_mupti_repeats(
+                _call_raw, n_repeat, prepare_musa
+            )
+        samples = attributed_samples(kernels, iterations, n_repeat, dropped, count_copies)
+        _bench_meta.timing = instrument
+        _bench_meta.l2_flush = _L2_FLUSH_MUSA
+        torch.accelerator.empty_cache()
+        return samples
+
+    if instrument == "events":
         for _ in range(n_warmup):
             _reset_and_flush()
             _call_raw()

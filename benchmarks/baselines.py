@@ -17,14 +17,16 @@ import importlib.abc
 import importlib.util
 import sys
 from collections.abc import Callable, Sequence
+from importlib.metadata import PackageNotFoundError, version
 from itertools import accumulate
 from typing import Any
 
 import pytest
 import torch
 
-from benchmarks.api import TORCH_COMPILE_TAG, Implementation
+from benchmarks.api import TORCH_COMPILE_TAG, Case, Implementation
 from benchmarks.timing import bench_device
+from workloads.device import run_device
 
 __all__ = [
     "DEEPGEMM_TAG",
@@ -47,6 +49,7 @@ __all__ = [
     "flaggems_group_norm",
     "flaggems_op",
     "flashinfer_op",
+    "musa_torch_baselines",
     "optional_baseline",
     "per_axis_values",
     "private_float32_logits",
@@ -81,8 +84,14 @@ def compiled_reference(
 
     def compiled_fn(*args: Any, **kwargs: Any) -> Any:
         if not compiled:
-            options = {"emulate_precision_casts": True} if preserve_precision else None
-            compiled.append(torch.compile(fn, dynamic=dynamic, fullgraph=True, options=options))
+            options = {"emulate_precision_casts": True} if preserve_precision else {}
+            if torch.device(run_device()).type == "musa":
+                from tileops.musa.compat.inductor import compile_options
+
+                options.update(compile_options(fn))
+            compiled.append(
+                torch.compile(fn, dynamic=dynamic, fullgraph=True, options=options or None)
+            )
         try:
             return compiled[0](*args, **kwargs)
         except (torch._dynamo.exc.Unsupported, torch._dynamo.exc.UserError) as exc:
@@ -93,6 +102,34 @@ def compiled_reference(
     return compiled_fn
 
 
+def musa_torch_baselines(
+    case: Case, *, reference: Callable | None = None, compile: bool = True
+) -> dict[str, Callable]:
+    """Time a case's Torch program explicitly on MUSA, eager and optionally compiled."""
+    if reference is None:
+        reference = case.torch
+    implementations = {"torch-ref(musa)": reference}
+    if compile:
+        implementations["torch-compile(musa)"] = compiled_reference(
+            reference, preserve_precision=True
+        )
+    return implementations
+
+
+def _has_musa_distribution(library: str) -> bool:
+    distribution = {
+        "deepgemm": "deep-gemm",
+        "fa3": "flash-attn-3",
+        "flashinfer": "flashinfer-python",
+    }.get(library)
+    if distribution is None:
+        return False
+    try:
+        return version(distribution).partition("+")[2].startswith("musa")
+    except PackageNotFoundError:
+        return False
+
+
 def _unavailable(module: str, library: str, package: "str | None" = None) -> "str | None":
     """Why *library* cannot run on the run device, or ``None`` when it can.
 
@@ -100,13 +137,18 @@ def _unavailable(module: str, library: str, package: "str | None" = None) -> "st
     is absent: its top-level package unless it lives under a namespace others share, as
     ``nvidia.cudnn`` does.
     """
-    # Libraries whose kernels are CUDA's own: no other device runs them, installed or not.
-    # The rest, Triton-based or with platform plugins, run wherever they are installed.
     cuda_only = {"cudnn", "deepgemm", "deepspeed", "fa3", "flashinfer", "nvmath", "quack"}
     device = bench_device()
-    if library in cuda_only and device.type != "cuda":
+    package = package or module.split(".")[0]
+    if device.type == "musa" and package in {"vllm", "vllm_musa"}:
+        return f"{module} has no vendored vLLM implementation for MUSA"
+    if (
+        library in cuda_only
+        and device.type != "cuda"
+        and not (device.type == "musa" and _has_musa_distribution(library))
+    ):
         return f"{library} runs on cuda, not {device}"
-    if not _installed(package or module.split(".")[0]):
+    if not _installed(package):
         return f"{library} is not installed for {device}"
     return None
 
@@ -122,6 +164,12 @@ def baseline_module(module: str, library: str, package: "str | None" = None) -> 
         RuntimeError: The library cannot run on a CUDA run device, or *module* fails to
             import.
     """
+    if module.startswith("vllm.") and bench_device().type == "musa":
+        from tileops.musa.vendor.vllm import vendor_module
+
+        vendor = vendor_module(module)
+        if vendor is not None:
+            return vendor
     reason = _unavailable(module, library, package)
     if reason is not None:
         if bench_device().type == "cuda":
@@ -131,9 +179,35 @@ def baseline_module(module: str, library: str, package: "str | None" = None) -> 
             )
         pytest.skip(reason)
     try:
-        return importlib.import_module(module)
+        return _import_baseline_module(module)
     except ImportError as exc:
         raise RuntimeError(f"{library} is installed, but {module} fails to import: {exc}") from exc
+
+
+def _import_baseline_module(module: str) -> Any:
+    if bench_device().type == "musa":
+        library = {
+            "flashinfer": FLASHINFER_TAG,
+            "flash_attn_interface": "fa3",
+            "deep_gemm": DEEPGEMM_TAG,
+        }.get(module.partition(".")[0])
+        if library is not None and _has_musa_distribution(library):
+            from tileops.musa.compat.mate_compat import import_mate_wrapper
+
+            return import_mate_wrapper(module, bench_device())
+    if module == "fla.ops.gated_delta_rule" and bench_device().type == "musa":
+        from tileops.musa.compat.baselines import import_fla_gdn
+
+        return import_fla_gdn()
+    if module == "fla.ops.kda" and bench_device().type == "musa":
+        from tileops.musa.compat.baselines import import_fla_kda
+
+        return import_fla_kda()
+    if module.partition(".")[0] == "tile_kernels" and bench_device().type == "musa":
+        from tileops.musa.compat.tilekernels_compat import import_tilekernels
+
+        return import_tilekernels(module)
+    return importlib.import_module(module)
 
 
 def optional_baseline(module: str, library: str, *names: str) -> Any:
@@ -146,7 +220,7 @@ def optional_baseline(module: str, library: str, *names: str) -> Any:
     if _unavailable(module, library) is not None:
         return None
     try:
-        mod = importlib.import_module(module)
+        mod = _import_baseline_module(module)
     except ImportError:
         return None
     if not names:
@@ -191,6 +265,8 @@ def _claim_registry_before_flaggems() -> None:
     through a C++ static initializer, past any ``except``. Costs the vllm import
     in every process that reaches flag_gems.
     """
+    if bench_device().type == "musa":
+        return
     with contextlib.suppress(ImportError):
         importlib.import_module("vllm._custom_ops")
 
@@ -293,9 +369,15 @@ def quack_op(name: str, module: str = "quack") -> Callable:
 DEEPGEMM_MODULE = "vllm.third_party.deep_gemm"
 
 
+def _deepgemm_module_name() -> str:
+    if bench_device().type == "musa" and _has_musa_distribution(DEEPGEMM_TAG):
+        return "deep_gemm"
+    return DEEPGEMM_MODULE
+
+
 def deepgemm_module() -> Any:
-    """Import DeepGEMM as the runner image carries it."""
-    return baseline_module(DEEPGEMM_MODULE, "deepgemm")
+    """Import the DeepGEMM distribution selected for the run device."""
+    return baseline_module(_deepgemm_module_name(), "deepgemm")
 
 
 def deepgemm_op(name: str) -> Callable:
@@ -304,7 +386,7 @@ def deepgemm_op(name: str) -> Callable:
     Its GEMMs write into a caller-allocated output and return ``None``, so an adapter
     allocates before it calls.
     """
-    return _resolve(DEEPGEMM_MODULE, name, "deepgemm")
+    return _resolve(_deepgemm_module_name(), name, "deepgemm")
 
 
 def deepspeed_op(name: str) -> Any:
@@ -353,7 +435,17 @@ def vllm_op(name: str, module: str = "_custom_ops") -> Callable:
             :func:`_claim_registry_before_flaggems` explains. Importing vllm here
             would abort the process, so this reports it instead.
     """
-    if "flag_gems" in sys.modules and "vllm._custom_ops" not in sys.modules:
+    if bench_device().type == "musa" and module == "_custom_ops":
+        from tileops.musa.vendor.vllm import vendor_custom_op
+
+        vendor = vendor_custom_op(name)
+        if vendor is not None:
+            return vendor
+    if (
+        bench_device().type != "musa"
+        and "flag_gems" in sys.modules
+        and "vllm._custom_ops" not in sys.modules
+    ):
         raise RuntimeError(
             "flag_gems was imported before vllm, and importing vllm now would abort "
             "the process inside a C++ static initializer. Import benchmarks.baselines "

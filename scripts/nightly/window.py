@@ -235,8 +235,10 @@ def _get_gpu_name() -> str:
     try:
         import torch
 
-        if torch.cuda.is_available():
-            return torch.cuda.get_device_name(0)
-    except ImportError:
+        device = torch.accelerator.current_accelerator(check_available=True)
+        if device is not None:
+            module = torch.get_device_module(device.type)
+            return module.get_device_name(0)
+    except (ImportError, RuntimeError):
         pass
     return "N/A"

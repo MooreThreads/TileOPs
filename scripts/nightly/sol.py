@@ -40,7 +40,7 @@ def _compute_sol(cfg: dict, profile: dict) -> dict | None:
         return None
     if nbytes <= 0 or busy <= 0 or not isinstance(roof_key, str):
         return None
-    if cfg.get("tileops_timing") != "cupti":
+    if cfg.get("tileops_timing") not in ("cupti", "mupti"):
         return None
     hbm = profile.get("hbm")
     roof = resolve_roof(profile, roof_key)

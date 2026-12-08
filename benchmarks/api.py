@@ -156,6 +156,20 @@ class Case:
         }
         return tensors | {name: _report_value(v) for name, v in self._call.params.items()}
 
+    @property
+    def input_shapes(self) -> dict[str, tuple[int, ...]]:
+        """Tensor input shapes keyed by the manifest's argument names."""
+        tensors = self._call.tensors
+        shapes = {}
+        for name in self._call.signature.inputs:
+            value = tensors.get(name)
+            if isinstance(value, Elements):
+                for index, (shape, _dtype) in enumerate(value.items):
+                    shapes[f"{name}[{index}]"] = tuple(shape)
+            elif value is not None:
+                shapes[name] = tuple(value[0])
+        return shapes
+
     def _release(self) -> None:
         """Drop the data this case created; the next access creates it again."""
         for name in ("workload", "inputs", "arguments", "reference", "torch", "verification"):
@@ -260,7 +274,7 @@ class Runner:
             BenchmarkReport.record(
                 self.op,
                 self.case.params,
-                result,
+                {**result, "inputs": self.case.input_shapes} if name == TILEOPS else result,
                 tag=name,
                 unverified=checks[name].unchecked_reason or "",
                 ratio=bool(checks[name].checked_outputs),

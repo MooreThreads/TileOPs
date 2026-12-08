@@ -1,11 +1,18 @@
-"""GPU profile loader for the roofline tool: ``effective = theoretical * calibration`` is
-computed at load time."""
+"""Load built-in and vendor GPU profiles for the roofline tool.
+
+``effective = theoretical * calibration`` is computed at load time.
+"""
 
 from pathlib import Path
 
 import yaml
 
 _PROFILES_DIR = Path(__file__).parent / "profiles"
+_VENDOR_PROFILES_DIR = Path(__file__).parent.parent / "perf" / "profiles"
+
+
+def _profile_paths() -> list[Path]:
+    return [*_PROFILES_DIR.glob("*.yaml"), *_VENDOR_PROFILES_DIR.rglob("*.yaml")]
 
 
 def _coerce_numeric_strings(obj, key=None):
@@ -91,8 +98,8 @@ def find_profile(device_name: str) -> dict | None:
         device — the caller leaves speed-of-light readings blank rather
         than guessing a ceiling.
     """
-    for path in _PROFILES_DIR.glob("*.yaml"):
-        profile = load_profile(path.stem)
+    for path in _profile_paths():
+        profile = _load_profile(path)
         if profile.get("gpu") == device_name:
             return profile
     return None
@@ -129,10 +136,15 @@ def load_profile(gpu_name: str) -> dict:
     Raises:
         FileNotFoundError: If no profile exists for the given name.
     """
-    path = _PROFILES_DIR / f"{gpu_name}.yaml"
-    if not path.exists():
-        available = [p.stem for p in _PROFILES_DIR.glob("*.yaml")]
-        raise FileNotFoundError(f"No GPU profile '{gpu_name}'. Available: {available}")
+    paths = _profile_paths()
+    for path in paths:
+        if path.stem == gpu_name:
+            return _load_profile(path)
+    available = [path.stem for path in paths]
+    raise FileNotFoundError(f"No GPU profile '{gpu_name}'. Available: {available}")
+
+
+def _load_profile(path: Path) -> dict:
     with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f)
     data = _coerce_numeric_strings(data)
