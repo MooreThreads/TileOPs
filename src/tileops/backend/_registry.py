@@ -18,6 +18,7 @@ from tileops.backend._protocol import BuildKernel, DetectFn, ReadDeviceFacts, Ta
 
 DETECTORS: dict[str, DetectFn] = {}
 BUILDERS: dict[tuple[str, str], BuildKernel] = {}
+BUILTIN_BUILDERS: dict[tuple[str, str], BuildKernel] = {}
 # Kernel implementations a backend added to an op, ``{op: {key: implementation}}``.
 REGISTERED_KERNEL_TYPES: dict[str, dict[str, type]] = {}
 
@@ -63,7 +64,9 @@ def register_detector(target: str, detect: DetectFn) -> None:
         DETECTORS[target] = detect
 
 
-def register_kernel_builder(op: str, target: str, build_kernel: BuildKernel) -> None:
+def register_kernel_builder(
+    op: str, target: str, build_kernel: BuildKernel, *, builtin_device: str | None = None
+) -> None:
     """Record *build_kernel* as how *target* builds a kernel for *op*.
 
     Args:
@@ -73,6 +76,7 @@ def register_kernel_builder(op: str, target: str, build_kernel: BuildKernel) -> 
             tuple of them for a tensor sequence, a call-time scalar's type, or ``None`` — and
             the op's params by keyword. Must be lazy: importing this module must not compile
             anything. An exception it raises reaches the op's caller unchanged.
+        builtin_device: Also serve this device in builtin mode, for in-tree backends.
 
     Raises:
         BackendError: *op* is not a key of this TileOPs' manifest, so no op would ever ask
@@ -94,6 +98,10 @@ def register_kernel_builder(op: str, target: str, build_kernel: BuildKernel) -> 
                 f"{describe(build_kernel)} cannot take it. A target belongs to one "
                 f"distribution; two packages claiming it is a misinstall."
             )
+        if builtin_device is not None:
+            if (op, builtin_device) in BUILTIN_BUILDERS:
+                raise BackendError(f"{op} already has a builtin builder for {builtin_device}")
+            BUILTIN_BUILDERS[(op, builtin_device)] = build_kernel
         BUILDERS[(op, target)] = build_kernel
 
 
@@ -235,6 +243,7 @@ class RegistryState(NamedTuple):
 
     detectors: dict[str, DetectFn]
     builders: dict[tuple[str, str], BuildKernel]
+    builtin_builders: dict[tuple[str, str], BuildKernel]
     registered_kernel_types: dict[str, dict[str, type]]
     device_facts: dict[str, ReadDeviceFacts]
     load_failures: list[str]
@@ -251,6 +260,7 @@ def snapshot() -> RegistryState:
         return RegistryState(
             detectors=dict(DETECTORS),
             builders=dict(BUILDERS),
+            builtin_builders=dict(BUILTIN_BUILDERS),
             registered_kernel_types={
                 op: dict(added) for op, added in REGISTERED_KERNEL_TYPES.items()
             },
@@ -269,6 +279,8 @@ def restore(state: RegistryState) -> None:
         DETECTORS.update(state.detectors)
         BUILDERS.clear()
         BUILDERS.update(state.builders)
+        BUILTIN_BUILDERS.clear()
+        BUILTIN_BUILDERS.update(state.builtin_builders)
         REGISTERED_KERNEL_TYPES.clear()
         REGISTERED_KERNEL_TYPES.update(state.registered_kernel_types)
         DEVICE_FACTS.clear()

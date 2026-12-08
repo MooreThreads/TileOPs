@@ -34,6 +34,9 @@ Repository = "https://github.com/tile-ai/TileOPs"
 Documentation = "https://tile-ai.github.io/TileOPs.github.io/"
 Issues = "https://github.com/tile-ai/TileOPs/issues"
 
+[project.entry-points."tileops.backends"]
+musa = "tileops.musa"
+
 # Development dependencies: groups, not extras, so the published metadata lists none.
 [dependency-groups]
 # Contributor tools: linters, pytest, and the references tests import.
@@ -202,6 +205,7 @@ markers = [
     "sm89: needs compute capability 8.9; skipped elsewhere, never skipped on an SM89 device",
     "sm86: needs compute capability 8.6; skipped elsewhere, never skipped on an SM86 device",
     "sm80: needs compute capability 8.0; skipped elsewhere, never skipped on an SM80 device",
+    "mp31: needs MUSA architecture MP31 or newer; can be combined with a CUDA architecture marker",
     "cuda_only(reason): needs a CUDA device whatever the target, for a reason tests/conftest.py names; deselected when --tileops-device is not cuda",
     "in_tree_kernels: needs the in-tree implementations; deselected when --tileops-target is not builtin",
     "structural: a device-independent check of the manifest, the public API or the CI configuration; preflight runs these, and the nightly off-CUDA suite deselects them",

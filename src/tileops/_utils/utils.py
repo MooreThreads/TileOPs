@@ -151,14 +151,34 @@ def cluster_spread(index: int, blocks: int, smem_budget: int) -> int:
 
 
 def device_facts(index: "int | None" = None) -> CudaFacts:
-    """The facts of CUDA device *index*; defaults to the current device.
+    """The facts of accelerator device *index*; defaults to the current device.
 
-    The one reader of CUDA device facts: call specs, build targets and kernels all read
-    through it. The index is resolved before the cache is read, so ``None`` never
-    names whichever device happened to be current on the first call. Raises without a
-    device: a stand-in for a fact decides a dispatch the caller cannot tell from a measured
-    one.
+    CUDA retains its cached device queries. Other accelerators use the device facts
+    provided by their registered backend.
     """
+    from tileops._utils.device import current_accelerator_type
+
+    kind = current_accelerator_type()
+    if kind is not None and kind != "cuda":
+        from tileops.backend._dispatch import device_facts_and_tuning
+
+        device = torch.device(kind) if index is None else torch.device(kind, index)
+        facts, tuning = device_facts_and_tuning(device)
+        return CudaFacts(
+            facts.arch,
+            tuning.calibration,
+            facts.sm_count,
+            facts.smem_budget,
+            tuning.threads_per_sm,
+            tuning.regs_per_sm,
+            tuning.smem_per_sm,
+            tuning.l2_bytes,
+            tuning.tensor_core_rates,
+            tuning.hbm_rate,
+            tuning.launch_latency,
+            tuning.hbm_latency,
+            tuning.cta_interval,
+        )
     return _device_facts(torch.cuda.current_device() if index is None else index)
 
 

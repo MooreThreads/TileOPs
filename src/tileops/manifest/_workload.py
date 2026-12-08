@@ -239,9 +239,10 @@ def _tensor(spec: TensorSpec, device: Any) -> Any:
     if spec.values is not None:
         return torch.tensor(spec.values, dtype=dtype, device=place).reshape(spec.shape)
     if dtype.is_floating_point or dtype.is_complex:
-        return torch.randn(spec.shape, device=place, dtype=dtype if dtype.is_complex else None).to(
-            dtype
-        )
+        sampling_dtype = dtype if dtype.is_complex else None
+        if dtype in (torch.float16, torch.bfloat16) and torch.device(place).type == "musa":
+            sampling_dtype = dtype
+        return torch.randn(spec.shape, device=place, dtype=sampling_dtype).to(dtype)
     high = 2 if dtype == torch.bool else 8
     return torch.randint(0, high, spec.shape, device=place, dtype=dtype)
 

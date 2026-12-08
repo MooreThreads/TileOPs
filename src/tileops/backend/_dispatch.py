@@ -192,6 +192,12 @@ def registered_kernel_builder(op: str, target: str) -> BuildKernel | None:
     return registry.BUILDERS.get((op, target))
 
 
+def registered_builtin_builder(op: str, device_type: str) -> BuildKernel | None:
+    """Return the in-tree builder registered for an op and device type."""
+    registry.ensure_loaded()
+    return registry.BUILTIN_BUILDERS.get((op, device_type))
+
+
 def registered_targets(op: str | None = None) -> list[str]:
     """Targets registered for *op*; every known target when *op* is None."""
     registry.ensure_loaded()

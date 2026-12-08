@@ -1,0 +1,98 @@
+import tilelang.language as T
+
+
+def _diagonal_program(*, chunk_size, block_size, dtype, output_offset, idle):
+    @T.macro
+    def diagonal(coeff, inverse, idle_args):
+        column = T.alloc_local([block_size], "float32")
+        lane = T.get_thread_binding()
+        if lane < chunk_size:
+            block = lane // block_size
+            col = lane % block_size
+            for row in T.unroll(block_size):
+                value = T.alloc_var("float32")
+                value = T.if_then_else(row == col, T.float32(1.0), T.float32(0.0))
+                for prior in T.unroll(row):
+                    value += (
+                        T.cast(
+                            coeff[block * block_size + row, block * block_size + prior], "float32"
+                        )
+                        * column[prior]
+                    )
+                column[row] = value
+                inverse[block * block_size + row, lane + output_offset] = T.cast(value, dtype)
+        if idle is not None and lane >= chunk_size:
+            idle(lane - chunk_size, *idle_args)
+        T.sync_threads()
+
+    return diagonal
+
+
+def _substitution_program(*, chunk_size, dtype, output_offset):
+    """The unit-lower-triangular inverse by forward substitution, one thread a column.
+
+    A backend that pins one shared layout per GEMM role cannot run the blocked Newton
+    iteration below, whose tiles alternate between A and B; accumulating each column in
+    registers needs no tensor-core operand at all and is exact in fp32.
+    """
+    size = chunk_size
+
+    @T.macro
+    def invert(coeff, inverse, _scratch, idle_args=()):
+        column = T.alloc_local([size], "float32")
+        # Constant loop bounds: this backend's instruction pipeline rejects a serial loop
+        # whose extent is itself a loop variable, and the masked form costs one extra pass.
+        for j in T.Parallel(size):
+            for i in T.serial(size):
+                value = T.alloc_var("float32")
+                value = T.if_then_else(i == j, T.float32(1.0), T.float32(0.0))
+                for k in T.serial(size):
+                    if k < i:
+                        value += T.cast(coeff[i, k], "float32") * column[k]
+                column[i] = value
+            for i in T.serial(size):
+                inverse[i, j + output_offset] = T.cast(column[i], dtype)
+        T.sync_threads()
+
+    return invert
+
+
+def inverse_program(
+    *, chunk_size, block_size, threads, dtype, output_offset=0, idle=None, direct=False
+):
+    """Reuse the caller's coefficient, inverse and FP32 GEMM scratch buffers.
+
+    *idle*, if given, is a macro the threads past the diagonal solves' columns run meanwhile,
+    called with their index from zero and the caller's *idle_args*.
+    """
+    if direct:
+        return _substitution_program(
+            chunk_size=chunk_size, dtype=dtype, output_offset=output_offset
+        )
+    assert threads >= chunk_size, "inverse requires at least one thread per column"
+    assert chunk_size % block_size == 0, "inverse requires complete diagonal blocks"
+    diagonal = _diagonal_program(
+        chunk_size=chunk_size,
+        block_size=block_size,
+        dtype=dtype,
+        output_offset=output_offset,
+        idle=idle,
+    )
+
+    def matrix(buffer, offset):
+        return buffer[:, offset : offset + chunk_size]
+
+    @T.macro
+    def invert(coeff, inverse, scratch, idle_args=()):
+        for i, j in T.Parallel(chunk_size, chunk_size):
+            inverse[i, j + output_offset] = T.cast(0, dtype)
+        T.sync_threads()
+        diagonal(coeff, inverse, idle_args)
+        for i, j in T.Parallel(chunk_size, chunk_size):
+            coeff[i, j] = T.if_then_else(
+                i // block_size > j // block_size, coeff[i, j], T.cast(0, dtype)
+            )
+        T.sync_threads()
+        T.clear(scratch)
+        T.gemm(matrix(coeff, 0), matrix(inverse, output_offset), scratch)
+        T.sync_threads()

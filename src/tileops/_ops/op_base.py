@@ -57,7 +57,11 @@ from tileops.backend import (
     TensorSpec,
     registered_targets,
 )
-from tileops.backend._dispatch import registered_kernel_builder, select_target
+from tileops.backend._dispatch import (
+    registered_builtin_builder,
+    registered_kernel_builder,
+    select_target,
+)
 from tileops.backend._registry import REGISTERED_KERNEL_TYPES, ensure_loaded
 
 
@@ -1127,24 +1131,26 @@ class Op(ABC):
     ) -> object:
         """Run the whole op on the target whose *builder* this call selected.
 
-        Every target is guaranteed: every tensor on one device, every input the call does not
-        write contiguous, every call tensor on a 16-byte boundary, and the signature's checks.
+        Every target is guaranteed: every tensor on one device, every call tensor on a 16-byte
+        boundary, and the signature's checks. Named targets also get contiguous read-only inputs;
+        builtin implementations handle their own layouts as in-tree ``forward`` methods do.
         The kernel is built once per builder, device, input specs and manifest params. *device*
         is the checked call device; a traced call, which runs no check, passes None.
 
         Raises:
             OpNotAvailableError: The builder returned something that is not callable.
         """
-        names, mutated = self._forward_io()
-        written = mutated if written is None else written
-        inputs = tuple(
-            type(t)(x.contiguous() for x in t)
-            if isinstance(t, (list, tuple)) and name not in written
-            else t.contiguous()
-            if isinstance(t, torch.Tensor) and name not in written
-            else t
-            for name, t in zip(names, inputs, strict=True)
-        )
+        if self._serving_target is not BUILTIN:
+            names, mutated = self._forward_io()
+            written = mutated if written is None else written
+            inputs = tuple(
+                type(t)(x.contiguous() for x in t)
+                if isinstance(t, (list, tuple)) and name not in written
+                else t.contiguous()
+                if isinstance(t, torch.Tensor) and name not in written
+                else t
+                for name, t in zip(names, inputs, strict=True)
+            )
         if device is None:
             device = self._traced_device(leaves((*inputs, *writes.values())))
         params = self._manifest_params()
@@ -1166,6 +1172,8 @@ class Op(ABC):
                         builder, device, specs, owned
                     )
         result = kernel(*inputs, **writes, **(execution or {}))
+        if self._serving_target is BUILTIN:
+            return result
         # An op whose every output is an input it writes returns nothing, as its forward does.
         outputs = type(self)._signature.sig.outputs
         if outputs and all(name in names for name in outputs):
@@ -1204,6 +1212,10 @@ class Op(ABC):
                 f"callable, for {type(self).__name__}; a builder returns something the "
                 f"op can call with the tensors it was described"
             )
+        if isinstance(kernel, type(self)) and kernel.delegate_types:
+            kernel._delegates = self._delegates
+            kernel._delegate_stages = self._delegate_stages
+            kernel._building = self._building
         if self._tune_requested:
             self._tune_target_kernel(device, kernel)
         return kernel
@@ -1532,8 +1544,12 @@ class Op(ABC):
             return None
         if target is BUILTIN:
             self._serving_target = BUILTIN
-            self._target_builder = None
-            return None
+            self._target_builder = (
+                registered_builtin_builder(type(self).__name__, device.type)
+                if device is not None and in_tree(type(self))
+                else None
+            )
+            return self._target_builder
         # A target serves only the ops of tileops, which it knows by their manifest keys.
         builder = (
             registered_kernel_builder(type(self).__name__, target) if in_tree(type(self)) else None
