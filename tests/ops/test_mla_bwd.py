@@ -13,7 +13,7 @@ from workloads.attention.mla import (
 from workloads.numerics import reference_tolerance
 
 # Both MLA backward kernels are SM90 only.
-pytestmark = pytest.mark.sm90
+pytestmark = [pytest.mark.sm90, pytest.mark.mp31]
 
 
 def _check(workload, op) -> None:

@@ -314,8 +314,14 @@ def _attention_cases():
 
     return (
         ("gqa-dense", GQADenseFwdOp, gqa_dense),
-        # Only the SM90 kernel serves it.
-        ("gqa-dense-with-lse", GQADenseWithLSEFwdOp, gqa_dense_with_lse, True, (pytest.mark.sm90,)),
+        # Served by SM90 and MP31 kernels.
+        (
+            "gqa-dense-with-lse",
+            GQADenseWithLSEFwdOp,
+            gqa_dense_with_lse,
+            True,
+            (pytest.mark.sm90, pytest.mark.mp31),
+        ),
         ("gqa-bwd", GQADenseBwdOp, gqa_bwd),
         ("gqa-varlen", GQAVarlenFwdOp, gqa_varlen),
         ("gqa-paged-decode", GQAPagedFwdOp, gqa_paged_decode),
@@ -323,9 +329,21 @@ def _attention_cases():
         ("mla-decode", MLADenseDecodeFwdOp, mla_decode),
         ("mla-varlen", MLAVarlenFwdOp, mla_varlen),
         # dQ lands through float32 atomic adds, whose order differs from run to run. Only the
-        # SM90 kernels serve them.
-        ("mla-dense-bwd", MLADenseBwdOp, mla_dense_bwd, False, (pytest.mark.sm90,)),
-        ("mla-varlen-bwd", MLAVarlenBwdOp, mla_varlen_bwd, False, (pytest.mark.sm90,)),
+        # SM90 and MP31 kernels serve them.
+        (
+            "mla-dense-bwd",
+            MLADenseBwdOp,
+            mla_dense_bwd,
+            False,
+            (pytest.mark.sm90, pytest.mark.mp31),
+        ),
+        (
+            "mla-varlen-bwd",
+            MLAVarlenBwdOp,
+            mla_varlen_bwd,
+            False,
+            (pytest.mark.sm90, pytest.mark.mp31),
+        ),
         ("nsa-fwd", NSAVarlenFwdOp, nsa_fwd),
         ("nsa-cmp-fwd", NSACompressedVarlenFwdOp, nsa_compressed_fwd),
         ("nsa-topk", NSATopKVarlenFwdOp, nsa_topk),

@@ -161,22 +161,30 @@ def _without_dtype(params: dict) -> tuple[tuple[str, object], ...]:
 # Each architecture marker and the compute capability (major, minor) it needs. The
 # collection skip, the skip record and the session-end check all read this one table.
 _ARCH_MARKERS = {
-    "sm90": ("compute capability 9.x", lambda capability: capability[0] == 9),
-    "sm89": ("compute capability 8.9", lambda capability: capability == (8, 9)),
-    "sm86": ("compute capability 8.6", lambda capability: capability == (8, 6)),
-    "sm80": ("compute capability 8.0", lambda capability: capability == (8, 0)),
+    "sm90": ("cuda", "compute capability 9.x", lambda capability: capability[0] == 9),
+    "sm89": ("cuda", "compute capability 8.9", lambda capability: capability == (8, 9)),
+    "sm86": ("cuda", "compute capability 8.6", lambda capability: capability == (8, 6)),
+    "sm80": ("cuda", "compute capability 8.0", lambda capability: capability == (8, 0)),
+    "mp31": ("musa", "MUSA architecture MP31 or newer", lambda capability: capability >= (3, 1)),
 }
 
 
 def _run_capability() -> tuple[int, int] | None:
-    """Compute capability of the device this run places tensors on; ``None`` off CUDA."""
-    if not run_device_is_cuda() or not torch.cuda.is_available():
-        return None
-    return torch.cuda.get_device_capability(torch.device(run_device()))
+    """Compute capability of the CUDA or MUSA device this run uses."""
+    device = torch.device(run_device())
+    if device.type == "cuda" and torch.cuda.is_available():
+        return torch.cuda.get_device_capability(device)
+    if device.type == "musa" and torch.musa.is_available():
+        props = torch.musa.get_device_properties(device)
+        return props.major, props.minor
+    return None
 
 
 def _serves(marker: str, capability: tuple[int, int] | None) -> bool:
-    return capability is not None and _ARCH_MARKERS[marker][1](capability)
+    kind, _, predicate = _ARCH_MARKERS[marker]
+    return (
+        capability is not None and torch.device(run_device()).type == kind and predicate(capability)
+    )
 
 
 CUDA_ONLY_REASONS = (
@@ -198,7 +206,7 @@ def _cuda_only_errors(item: pytest.Item, archs: list[str]) -> list[str]:
         for mark in marks
         if mark.kwargs or len(mark.args) != 1 or mark.args[0] not in CUDA_ONLY_REASONS
     ]
-    if archs:
+    if archs and all(_ARCH_MARKERS[marker][0] == "cuda" for marker in archs):
         errors.append(f"{item.nodeid}: {archs[0]} already needs CUDA; drop cuda_only")
     if "tests/ops/" in str(item.path):
         # Off CUDA, tests/ops runs only under a backend target, which drops in_tree_kernels.
@@ -340,7 +348,7 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
         if skipped and _serves(marker, capability):
             session.exitstatus = pytest.ExitCode.TESTS_FAILED
             raise pytest.UsageError(
-                f"{marker}-marked tests were skipped on a {_ARCH_MARKERS[marker][0]} device: "
+                f"{marker}-marked tests were skipped on a {_ARCH_MARKERS[marker][1]} device: "
                 + ", ".join(skipped)
             )
 
@@ -377,13 +385,13 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
         if not _under_repo_tests(item):
             continue
         archs = [name for name in _ARCH_MARKERS if item.get_closest_marker(name) is not None]
-        if len(archs) > 1:
+        if len(archs) > len({_ARCH_MARKERS[marker][0] for marker in archs}):
             marker_errors.append(
-                f"{item.nodeid}: expected at most one architecture marker, found {archs}"
+                f"{item.nodeid}: expected at most one architecture marker per device, found {archs}"
             )
-        for marker in archs:
-            if not _serves(marker, capability):
-                item.add_marker(pytest.mark.skip(reason=f"needs {_ARCH_MARKERS[marker][0]}"))
+        if archs and not any(_serves(marker, capability) for marker in archs):
+            architectures = " or ".join(_ARCH_MARKERS[marker][1] for marker in archs)
+            item.add_marker(pytest.mark.skip(reason=f"needs {architectures}"))
 
         marker_errors.extend(_cuda_only_errors(item, archs))
 

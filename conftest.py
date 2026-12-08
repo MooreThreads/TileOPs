@@ -3,6 +3,8 @@
 Both suites load this file once, so the two options are registered here and nowhere else.
 """
 
+import os
+
 import pytest
 
 from tileops.backend import BUILTIN, UnknownTargetError, set_default_target
@@ -12,6 +14,12 @@ from workloads.device import run_device, set_run_device
 
 def pytest_addoption(parser: pytest.Parser) -> None:
     """Register the target and the device a run uses."""
+    parser.addoption(
+        "--tileops-collect-only",
+        action="store_true",
+        default=os.environ.get("TILEOPS_COLLECT_ONLY") == "1",
+        help="Record benchmark ownership without executing cases.",
+    )
     parser.addoption(
         "--tileops-target",
         default="builtin",
