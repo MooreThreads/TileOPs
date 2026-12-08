@@ -1,0 +1,4 @@
+interface:
+  display_name: "Debug TileLang MUSA"
+  short_description: "Debug TileLang MUSA correctness failures"
+  default_prompt: "Use $debugging-tilelang-musa-programs to diagnose this failing TileLang MUSA kernel."

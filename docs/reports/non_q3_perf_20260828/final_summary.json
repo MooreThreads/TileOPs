@@ -1,0 +1,85 @@
+{
+  "date_utc": "2026-08-28",
+  "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+  "scope": {
+    "manifest_ops": 188,
+    "implemented_ops": 169,
+    "existing_q3_ops": 50,
+    "fresh_non_q3_ops": 119
+  },
+  "fresh_non_q3_benchmark": {
+    "measured_seconds_wall": 994.738,
+    "physical_devices": [1, 2, 3, 4],
+    "device_model": "MTT S5000",
+    "timing": "musa-events",
+    "benchmark_rows_passed": 401,
+    "benchmark_rows_failed": 223,
+    "benchmark_rows_skipped": 14,
+    "performance_threshold_met_before_correctness_gate": 16,
+    "below_80": 64,
+    "benchmark_failed": 37,
+    "incomplete_with_explicit_skips": 2,
+    "timeout": 0,
+    "no_comparable_reference": 0
+  },
+  "skip_rerun_override": {
+    "GatedDeltaNetDecodeOp": "8 skipped: 6 fresh-JIT PH1S TME BLK alignment blockers and 2 runtime out-of-bound blockers",
+    "LogSumExpFwdOp": "3 passed / 3 skipped: 2048-column tile exceeds the MP31 shared-memory budget",
+    "artifact": "skip_rerun_results.json"
+  },
+  "fresh_non_q3_correctness_gate": {
+    "candidate_ops": 16,
+    "qualified_ops": 12,
+    "rejected_ops": 4,
+    "pytest_passed": 70,
+    "pytest_failed": 20
+  },
+  "qualified_repeat_idle_gpu1": {
+    "physical_device": 1,
+    "device_model": "MTT S5000",
+    "candidate_ops": 12,
+    "meets_80": 12,
+    "wall_seconds": 366.223,
+    "median_ratios": {
+      "AlibiFwdOp": 3.34515,
+      "BatchNormBwdOp": 0.8264,
+      "BitwiseNotFwdOp": 0.8222,
+      "Expm1FwdOp": 2.387,
+      "FloorDivideFwdOp": 2.4395,
+      "IsfiniteFwdOp": 29.5999,
+      "Log1pFwdOp": 1.82,
+      "MHCPostOp": 1.0603,
+      "MaxPool3dFwdOp": 1.2998,
+      "PowFwdOp": 1.1395,
+      "PreluFwdOp": 0.8278,
+      "SoftplusFwdOp": 0.8488
+    }
+  },
+  "fresh_non_q3_qualified_ops": [
+    "AlibiFwdOp",
+    "BatchNormBwdOp",
+    "BitwiseNotFwdOp",
+    "Expm1FwdOp",
+    "FloorDivideFwdOp",
+    "IsfiniteFwdOp",
+    "Log1pFwdOp",
+    "MHCPostOp",
+    "MaxPool3dFwdOp",
+    "PowFwdOp",
+    "PreluFwdOp",
+    "SoftplusFwdOp"
+  ],
+  "fresh_non_q3_rejected_after_timing": {
+    "SinusoidalFwdOp": "1 passed / 1 failed; bf16 numerical mismatch",
+    "RemainderFwdOp": "7 passed / 1 failed; broadcast numerical mismatch",
+    "MHCPreOp": "0 passed / 3 failed; cosine mismatch and data-race warnings",
+    "MoePermuteAlignFwdOp": "0 passed / 15 failed; CUDA-only tensor assertion"
+  },
+  "combined_169_status": {
+    "existing_q3_qualified": 23,
+    "fresh_non_q3_qualified": 12,
+    "qualified_total": 35,
+    "qualified_pct_of_implemented": 20.71,
+    "note": "The 23 Q3 results are the existing audited mixed snapshot; only the other 119 ops were freshly rerun here."
+  }
+}

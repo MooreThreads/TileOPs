@@ -1,0 +1,623 @@
+{
+  "created_at": "2026-08-28T05:00:49.694276+00:00",
+  "git_branch": "q3-musa-50op-profile-20260824",
+  "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+  "manifest_total": 188,
+  "implemented_total": 169,
+  "excluded_q3_ops": 50,
+  "target_ops": [
+    "AbsFwdOp",
+    "AdaLayerNormFwdOp",
+    "AdaLayerNormZeroFwdOp",
+    "AdaptiveAvgPool2dFwdOp",
+    "AdaptiveMaxPool2dFwdOp",
+    "AdaptiveMaxPool2dIndicesFwdOp",
+    "AddFwdOp",
+    "AlibiFwdOp",
+    "AmaxFwdOp",
+    "AminFwdOp",
+    "BatchNormBwdOp",
+    "BitwiseAndFwdOp",
+    "BitwiseNotFwdOp",
+    "BitwiseOrFwdOp",
+    "BitwiseXorFwdOp",
+    "BmmFp8Op",
+    "CeilFwdOp",
+    "ClampFwdOp",
+    "ClampMaxFwdOp",
+    "ClampMinFwdOp",
+    "ClampScalarFwdOp",
+    "CosFwdOp",
+    "DeepSeekSparseAttentionDecodeWithKVCacheFwdOp",
+    "DivFwdOp",
+    "EluFwdOp",
+    "EngramDecodeOp",
+    "EngramGateConvBwdOp",
+    "EngramGateConvFwdOp",
+    "EqFwdOp",
+    "ErfFwdOp",
+    "ExpFwdOp",
+    "Expm1FwdOp",
+    "FFTC2COp",
+    "FP8LightningIndexerOp",
+    "FP8QuantOp",
+    "FloorDivideFwdOp",
+    "FloorFwdOp",
+    "FusedMoEExpertsNopadPersistent3WGFwdOp",
+    "FusedMoeFwdCbFwdOp",
+    "FusedMoeFwdOp",
+    "GatedDeltaNetDecodeOp",
+    "GeFwdOp",
+    "GeluFwdOp",
+    "GemmFp8Op",
+    "GemmW4A16Op",
+    "GroupedGemmOp",
+    "GroupedQueryAttentionBwdOp",
+    "GroupedQueryAttentionDecodePagedWithKVCacheFwdOp",
+    "GroupedQueryAttentionDecodeWithKVCacheFwdOp",
+    "GroupedQueryAttentionFwdOp",
+    "GroupedQueryAttentionPrefillFwdOp",
+    "GroupedQueryAttentionPrefillPagedWithKVCacheFwdOp",
+    "GroupedQueryAttentionSlidingWindowFwdOp",
+    "GroupedQueryAttentionSlidingWindowVarlenFwdOp",
+    "GtFwdOp",
+    "HardsigmoidFwdOp",
+    "HardswishFwdOp",
+    "HardtanhFwdOp",
+    "IsfiniteFwdOp",
+    "IsinfFwdOp",
+    "IsnanFwdOp",
+    "LeFwdOp",
+    "LeakyReluFwdOp",
+    "LerpFwdOp",
+    "LerpTensorFwdOp",
+    "Log1pFwdOp",
+    "LogFwdOp",
+    "LogSumExpFwdOp",
+    "LogicalAndFwdOp",
+    "LogicalNotFwdOp",
+    "LogicalOrFwdOp",
+    "LtFwdOp",
+    "MHCPostOp",
+    "MHCPreOp",
+    "MaskedFillFwdOp",
+    "MaskedFillScalarFwdOp",
+    "MaxPool1dFwdOp",
+    "MaxPool1dIndicesFwdOp",
+    "MaxPool2dFwdOp",
+    "MaxPool2dIndicesFwdOp",
+    "MaxPool3dFwdOp",
+    "MaxPool3dIndicesFwdOp",
+    "MaximumFwdOp",
+    "MinimumFwdOp",
+    "MishFwdOp",
+    "MoeGroupedGemmNopadFwdOp",
+    "MoePermuteAlignFwdOp",
+    "MoePermuteNopadFwdOp",
+    "MoeUnpermuteFwdOp",
+    "MulFwdOp",
+    "MultiHeadAttentionBwdOp",
+    "MultiHeadAttentionDecodePagedWithKVCacheFwdOp",
+    "MultiHeadAttentionDecodeWithKVCacheFwdOp",
+    "MultiHeadAttentionFwdOp",
+    "MultiHeadLatentAttentionDecodeWithKVCacheFwdOp",
+    "NanToNumFwdOp",
+    "NeFwdOp",
+    "NegFwdOp",
+    "PowFwdOp",
+    "PreluFwdOp",
+    "ProdFwdOp",
+    "ReciprocalFwdOp",
+    "ReluFwdOp",
+    "RemainderFwdOp",
+    "RoundFwdOp",
+    "RsqrtFwdOp",
+    "SeluFwdOp",
+    "SigmoidFwdOp",
+    "SignFwdOp",
+    "SiluFwdOp",
+    "SinFwdOp",
+    "SinusoidalFwdOp",
+    "SoftplusFwdOp",
+    "SqrtFwdOp",
+    "SubFwdOp",
+    "TanhFwdOp",
+    "TopkSelectorOp",
+    "TruncFwdOp",
+    "WhereFwdOp"
+  ],
+  "devices": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "timeout_seconds_per_op": 1800,
+  "classification": {
+    "meets_80": "median reference/tileops >=0.80 and minimum row >=0.60",
+    "below_80": "median <0.80 or minimum row <0.60",
+    "no_comparable_reference": "no baseline ratio recorded",
+    "incomplete": "one or more benchmark rows skipped",
+    "failed": "pytest/benchmark/report failure",
+    "timeout": "per-op hard timeout"
+  },
+  "timing": "repository benchmark harness; expected MUSA event timing with symmetric candidate/reference ordering",
+  "mappings": {
+    "AbsFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_abs_bench"
+    },
+    "AdaLayerNormFwdOp": {
+      "bench_file": "benchmarks/ops/bench_ada_layer_norm.py",
+      "test_function": "test_ada_layer_norm_bench"
+    },
+    "AdaLayerNormZeroFwdOp": {
+      "bench_file": "benchmarks/ops/bench_ada_layer_norm.py",
+      "test_function": "test_ada_layer_norm_zero_bench"
+    },
+    "AdaptiveAvgPool2dFwdOp": {
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_adaptive_avg_pool2d_bench"
+    },
+    "AdaptiveMaxPool2dFwdOp": {
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_adaptive_max_pool2d_bench"
+    },
+    "AdaptiveMaxPool2dIndicesFwdOp": {
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_adaptive_max_pool2d_indices_bench"
+    },
+    "AddFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_add_manifest_bench"
+    },
+    "AlibiFwdOp": {
+      "bench_file": "benchmarks/ops/bench_independent_elementwise.py",
+      "test_function": "test_alibi_bench"
+    },
+    "AmaxFwdOp": {
+      "bench_file": "benchmarks/ops/bench_reduce.py",
+      "test_function": "test_amax_bench"
+    },
+    "AminFwdOp": {
+      "bench_file": "benchmarks/ops/bench_reduce.py",
+      "test_function": "test_amin_bench"
+    },
+    "BatchNormBwdOp": {
+      "bench_file": "benchmarks/ops/bench_batch_norm.py",
+      "test_function": "test_batch_norm_bwd_bench"
+    },
+    "BitwiseAndFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_bitwise_and_manifest_bench"
+    },
+    "BitwiseNotFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_bitwise_not_bench"
+    },
+    "BitwiseOrFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_bitwise_or_manifest_bench"
+    },
+    "BitwiseXorFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_bitwise_xor_manifest_bench"
+    },
+    "BmmFp8Op": {
+      "bench_file": "benchmarks/ops/bench_bmm.py",
+      "test_function": "test_bmm_fp8_bench"
+    },
+    "CeilFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_ceil_bench"
+    },
+    "ClampFwdOp": {
+      "bench_file": "benchmarks/ops/bench_independent_elementwise.py",
+      "test_function": "test_clamp_tensor_bench"
+    },
+    "ClampMaxFwdOp": {
+      "bench_file": "benchmarks/ops/bench_independent_elementwise.py",
+      "test_function": "test_clamp_max_bench"
+    },
+    "ClampMinFwdOp": {
+      "bench_file": "benchmarks/ops/bench_independent_elementwise.py",
+      "test_function": "test_clamp_min_bench"
+    },
+    "ClampScalarFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_clamp_scalar_manifest_bench"
+    },
+    "CosFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_cos_bench"
+    },
+    "DeepSeekSparseAttentionDecodeWithKVCacheFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_deepseek_dsa_decode.py",
+      "test_function": "test_dsa_decode_bench"
+    },
+    "DivFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_div_manifest_bench"
+    },
+    "EluFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_elu_manifest_bench"
+    },
+    "EngramDecodeOp": {
+      "bench_file": "benchmarks/ops/bench_engram.py",
+      "test_function": "test_engram_decode_bench"
+    },
+    "EngramGateConvBwdOp": {
+      "bench_file": "benchmarks/ops/bench_engram.py",
+      "test_function": "test_engram_gate_conv_bwd_bench"
+    },
+    "EngramGateConvFwdOp": {
+      "bench_file": "benchmarks/ops/bench_engram.py",
+      "test_function": "test_engram_gate_conv_fwd_bench"
+    },
+    "EqFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_eq_manifest_bench"
+    },
+    "ErfFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_erf_bench"
+    },
+    "ExpFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_exp_bench"
+    },
+    "Expm1FwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_expm1_bench"
+    },
+    "FFTC2COp": {
+      "bench_file": "benchmarks/ops/bench_fft.py",
+      "test_function": "test_fft_bench"
+    },
+    "FP8LightningIndexerOp": {
+      "bench_file": "benchmarks/ops/bench_fp8_lightning_indexer.py",
+      "test_function": "test_fp8_lightning_indexer_bench"
+    },
+    "FP8QuantOp": {
+      "bench_file": "benchmarks/ops/bench_fp8_quant.py",
+      "test_function": "test_fp8_quant_bench"
+    },
+    "FloorDivideFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_floor_divide_manifest_bench"
+    },
+    "FloorFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_floor_bench"
+    },
+    "FusedMoEExpertsNopadPersistent3WGFwdOp": {
+      "bench_file": "benchmarks/ops/bench_fused_moe_experts.py",
+      "test_function": "test_moe_experts_nopad_bench"
+    },
+    "FusedMoeFwdCbFwdOp": {
+      "bench_file": "benchmarks/ops/bench_moe_fused_moe.py",
+      "test_function": "test_fused_moe_fwd_cb_bench"
+    },
+    "FusedMoeFwdOp": {
+      "bench_file": "benchmarks/ops/bench_moe_fused_moe.py",
+      "test_function": "test_fused_moe_fwd_bench"
+    },
+    "GatedDeltaNetDecodeOp": {
+      "bench_file": "benchmarks/ops/bench_gated_deltanet_recurrence.py",
+      "test_function": "test_gated_deltanet_decode_bench"
+    },
+    "GeFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_ge_manifest_bench"
+    },
+    "GeluFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_gelu_manifest_bench"
+    },
+    "GemmFp8Op": {
+      "bench_file": "benchmarks/ops/bench_gemm.py",
+      "test_function": "test_gemm_fp8_bench"
+    },
+    "GemmW4A16Op": {
+      "bench_file": "benchmarks/ops/bench_gemm.py",
+      "test_function": "test_gemm_w4a16_bench"
+    },
+    "GroupedGemmOp": {
+      "bench_file": "benchmarks/ops/bench_grouped_gemm.py",
+      "test_function": "test_grouped_gemm_bench"
+    },
+    "GroupedQueryAttentionBwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_gqa.py",
+      "test_function": "test_gqa_bwd_bench"
+    },
+    "GroupedQueryAttentionDecodePagedWithKVCacheFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_gqa_decode_paged.py",
+      "test_function": "test_gqa_decode_paged_bench"
+    },
+    "GroupedQueryAttentionDecodeWithKVCacheFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_gqa_decode.py",
+      "test_function": "test_gqa_decode_bench"
+    },
+    "GroupedQueryAttentionFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_gqa.py",
+      "test_function": "test_gqa_fwd_bench"
+    },
+    "GroupedQueryAttentionPrefillFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_gqa.py",
+      "test_function": "test_gqa_prefill_fwd_bench"
+    },
+    "GroupedQueryAttentionPrefillPagedWithKVCacheFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_gqa.py",
+      "test_function": "test_gqa_prefill_paged_with_kv_cache_fwd_bench"
+    },
+    "GroupedQueryAttentionSlidingWindowFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_gqa_sliding_window.py",
+      "test_function": "test_gqa_sliding_window_fwd_bench"
+    },
+    "GroupedQueryAttentionSlidingWindowVarlenFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_gqa_sliding_window_varlen.py",
+      "test_function": "test_gqa_sliding_window_varlen_fwd_bench"
+    },
+    "GtFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_gt_manifest_bench"
+    },
+    "HardsigmoidFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_hardsigmoid_manifest_bench"
+    },
+    "HardswishFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_hardswish_manifest_bench"
+    },
+    "HardtanhFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_hardtanh_manifest_bench"
+    },
+    "IsfiniteFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_isfinite_bench"
+    },
+    "IsinfFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_isinf_bench"
+    },
+    "IsnanFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_isnan_bench"
+    },
+    "LeFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_le_manifest_bench"
+    },
+    "LeakyReluFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_leaky_relu_manifest_bench"
+    },
+    "LerpFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_lerp_manifest_bench"
+    },
+    "LerpTensorFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_lerp_tensor_manifest_bench"
+    },
+    "Log1pFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_log1p_bench"
+    },
+    "LogFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_log_bench"
+    },
+    "LogSumExpFwdOp": {
+      "bench_file": "benchmarks/ops/bench_softmax.py",
+      "test_function": "test_logsumexp_bench"
+    },
+    "LogicalAndFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_logical_and_manifest_bench"
+    },
+    "LogicalNotFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_logical_not_bench"
+    },
+    "LogicalOrFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_logical_or_manifest_bench"
+    },
+    "LtFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_lt_manifest_bench"
+    },
+    "MHCPostOp": {
+      "bench_file": "benchmarks/ops/bench_mhc.py",
+      "test_function": "test_mhc_post_bench"
+    },
+    "MHCPreOp": {
+      "bench_file": "benchmarks/ops/bench_mhc.py",
+      "test_function": "test_mhc_pre_bench"
+    },
+    "MaskedFillFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_masked_fill_tensor_manifest_bench"
+    },
+    "MaskedFillScalarFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_masked_fill_scalar_manifest_bench"
+    },
+    "MaxPool1dFwdOp": {
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_max_pool1d_bench"
+    },
+    "MaxPool1dIndicesFwdOp": {
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_max_pool1d_indices_bench"
+    },
+    "MaxPool2dFwdOp": {
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_max_pool2d_bench"
+    },
+    "MaxPool2dIndicesFwdOp": {
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_max_pool2d_indices_bench"
+    },
+    "MaxPool3dFwdOp": {
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_max_pool3d_bench"
+    },
+    "MaxPool3dIndicesFwdOp": {
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_max_pool3d_indices_bench"
+    },
+    "MaximumFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_maximum_manifest_bench"
+    },
+    "MinimumFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_minimum_manifest_bench"
+    },
+    "MishFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_mish_manifest_bench"
+    },
+    "MoeGroupedGemmNopadFwdOp": {
+      "bench_file": "benchmarks/ops/bench_moe_grouped_gemm_nopad.py",
+      "test_function": "test_moe_grouped_gemm_nopad_bench"
+    },
+    "MoePermuteAlignFwdOp": {
+      "bench_file": "benchmarks/ops/bench_moe_permute_align.py",
+      "test_function": "test_permute_align_bench"
+    },
+    "MoePermuteNopadFwdOp": {
+      "bench_file": "benchmarks/ops/bench_moe_permute_nopad.py",
+      "test_function": "test_moe_permute_nopad_bench"
+    },
+    "MoeUnpermuteFwdOp": {
+      "bench_file": "benchmarks/ops/bench_moe_unpermute.py",
+      "test_function": "test_moe_unpermute_bench"
+    },
+    "MulFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_mul_manifest_bench"
+    },
+    "MultiHeadAttentionBwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_mha.py",
+      "test_function": "test_mha_bwd_bench"
+    },
+    "MultiHeadAttentionDecodePagedWithKVCacheFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_mha_decode_paged.py",
+      "test_function": "test_mha_decode_paged_bench"
+    },
+    "MultiHeadAttentionDecodeWithKVCacheFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_mha_decode.py",
+      "test_function": "test_mha_decode_bench"
+    },
+    "MultiHeadAttentionFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_mha.py",
+      "test_function": "test_mha_fwd_bench"
+    },
+    "MultiHeadLatentAttentionDecodeWithKVCacheFwdOp": {
+      "bench_file": "benchmarks/ops/attention/bench_deepseek_mla_decode.py",
+      "test_function": "test_mla_decode_bench"
+    },
+    "NanToNumFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_nan_to_num_manifest_bench"
+    },
+    "NeFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_ne_manifest_bench"
+    },
+    "NegFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_neg_bench"
+    },
+    "PowFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_pow_manifest_bench"
+    },
+    "PreluFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_prelu_manifest_bench"
+    },
+    "ProdFwdOp": {
+      "bench_file": "benchmarks/ops/bench_reduce.py",
+      "test_function": "test_prod_bench"
+    },
+    "ReciprocalFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_reciprocal_bench"
+    },
+    "ReluFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_relu_manifest_bench"
+    },
+    "RemainderFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_remainder_manifest_bench"
+    },
+    "RoundFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_round_bench"
+    },
+    "RsqrtFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_rsqrt_bench"
+    },
+    "SeluFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_selu_manifest_bench"
+    },
+    "SigmoidFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_sigmoid_manifest_bench"
+    },
+    "SignFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_sign_bench"
+    },
+    "SiluFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_silu_manifest_bench"
+    },
+    "SinFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_sin_bench"
+    },
+    "SinusoidalFwdOp": {
+      "bench_file": "benchmarks/ops/bench_independent_elementwise.py",
+      "test_function": "test_sinusoidal_bench"
+    },
+    "SoftplusFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_softplus_manifest_bench"
+    },
+    "SqrtFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_sqrt_bench"
+    },
+    "SubFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_sub_manifest_bench"
+    },
+    "TanhFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_tanh_manifest_bench"
+    },
+    "TopkSelectorOp": {
+      "bench_file": "benchmarks/ops/bench_topk_selector.py",
+      "test_function": "test_topk_selector_bench"
+    },
+    "TruncFwdOp": {
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_trunc_bench"
+    },
+    "WhereFwdOp": {
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_where_manifest_bench"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write TileLang MUSA"
+  short_description: "Author TileLang kernels for MUSA"
+  default_prompt: "Use $writing-tilelang-musa-kernels to implement a new TileLang MUSA kernel."

@@ -1,0 +1,52 @@
+{
+  "date_utc": "2026-08-28",
+  "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+  "worktree_change": "MUSA-specific exact-shape skip reasons added after the initial 119-op snapshot",
+  "unit_test": {
+    "command": "python -m pytest -q benchmarks/tests/test_musa_benchmark_skip_reasons.py --tb=short",
+    "result": "11 passed"
+  },
+  "reruns": {
+    "GatedDeltaNetDecodeOp": {
+      "physical_device": 1,
+      "fresh_cache": true,
+      "result": "8 skipped",
+      "classification": "incomplete",
+      "skip_groups": [
+        {
+          "count": 6,
+          "reason": "MUSA/MP31 fresh JIT: PH1S TME BLK imm_offset must be 16-byte aligned"
+        },
+        {
+          "count": 2,
+          "reason": "MUSA/MP31 runtime: device out-of-bound for B=8, H=48/64, DK=DV=128, bf16"
+        }
+      ],
+      "junit": "skip_rerun/gated_deltanet_decode_junit.xml"
+    },
+    "LogSumExpFwdOp": {
+      "physical_device": 2,
+      "fresh_cache": true,
+      "result": "3 passed, 3 skipped",
+      "classification": "incomplete",
+      "skip_reason": "MUSA/MP31 cannot fit a 2048-column tile with block_m=16 in 49152 bytes of shared memory",
+      "ratios": [0.4530, 0.2005, 0.2015],
+      "timing": "musa-events",
+      "junit": "skip_rerun/logsumexp_junit.xml",
+      "profile": "skip_rerun/logsumexp_profile_run.log"
+    }
+  },
+  "merged_119_override": {
+    "performance_and_correctness_qualified": 12,
+    "timing_met_but_correctness_failed": 4,
+    "below_80": 64,
+    "benchmark_failed": 37,
+    "incomplete_with_explicit_skips": 2,
+    "total": 119,
+    "pytest_rows": {
+      "passed": 401,
+      "failed": 223,
+      "skipped": 14
+    }
+  }
+}

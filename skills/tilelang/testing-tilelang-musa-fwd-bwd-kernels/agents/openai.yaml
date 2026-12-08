@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test MUSA Fwd/Bwd"
+  short_description: "Validate TileLang MUSA gradients"
+  default_prompt: "Use $testing-tilelang-musa-fwd-bwd-kernels to test this TileLang MUSA forward/backward operator."

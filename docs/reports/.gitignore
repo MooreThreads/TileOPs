@@ -1,0 +1,14 @@
+# Keep repository reports compact. Aggregate JSON/Markdown, run manifests, and
+# reproduction scripts are versioned; bulky per-process evidence stays local.
+**/__pycache__/
+**/collection_logs/
+**/correctness_junit/
+**/junit/
+**/logs/
+**/musa_ops_test_logs_*/
+**/raw/
+**/skip_rerun/
+**/progress.json
+**/*.log
+**/*.mudmp
+**/*.xml

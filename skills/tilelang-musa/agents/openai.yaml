@@ -1,0 +1,4 @@
+interface:
+  display_name: "TileLang MUSA"
+  short_description: "TileLang MUSA skill suite entry point"
+  default_prompt: "Use $tilelang-musa to choose the right TileLang MUSA workflow for this task."

@@ -1,0 +1,9 @@
+# Python/cache artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local editor/runtime files
+.vscode/
+.idea/
+.DS_Store

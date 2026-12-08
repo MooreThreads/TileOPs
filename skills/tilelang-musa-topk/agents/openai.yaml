@@ -1,0 +1,4 @@
+interface:
+  display_name: "TileLang MUSA Topk"
+  short_description: "Optimize and benchmark TileLang MUSA topk kernels."
+  default_prompt: "Use this skill when optimizing DeepSeek V4 MUSA topk kernels with TileLang warp primitives and benchmark evidence."

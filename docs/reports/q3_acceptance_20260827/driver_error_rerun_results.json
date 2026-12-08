@@ -1,0 +1,99 @@
+{
+  "date_utc": "2026-08-27",
+  "reason": "Rerun the five files that the earlier result collector marked DRIVER_ERROR before pytest could be recorded.",
+  "source": {
+    "branch": "q3-musa-50op-profile-20260824",
+    "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+    "tileops_import": "/host/zdl/TileOPs/src/tileops/__init__.py",
+    "tilelang_import": "/host/zdl/tilelang_musa/tilelang/__init__.py",
+    "tilelang_version": "0.1.12+musa.2.gitc06332db"
+  },
+  "environment": {
+    "python": "3.10.12",
+    "torch": "2.9.0",
+    "torch_musa": "2.9.0+0680da1",
+    "device": "MTT S5000",
+    "device_capability": [3, 1],
+    "multi_processor_count": 60,
+    "marker": "smoke",
+    "timeout_seconds_per_file": 600,
+    "cache_policy": "Independent TILELANG_CACHE_DIR, TILELANG_TMP_DIR, MATE_WORKSPACE_BASE, and TMPDIR for every file."
+  },
+  "runs": [
+    {
+      "file": "tests/ops/test_dropout.py",
+      "physical_device": 1,
+      "status": "PASS",
+      "return_code": 0,
+      "pytest_seconds": 57.39,
+      "counts": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": 6,
+        "error": 0
+      },
+      "log": "musa_ops_test_logs_rerun_20260827/tests__ops__test_dropout.py.log"
+    },
+    {
+      "file": "tests/ops/test_logical_reduce.py",
+      "physical_device": 2,
+      "status": "PASS",
+      "return_code": 0,
+      "pytest_seconds": 293.72,
+      "counts": {
+        "passed": 86,
+        "failed": 0,
+        "skipped": 5,
+        "deselected": 34,
+        "error": 0
+      },
+      "log": "musa_ops_test_logs_rerun_20260827/tests__ops__test_logical_reduce.py.log"
+    },
+    {
+      "file": "tests/ops/test_reduce.py",
+      "physical_device": 3,
+      "status": "PASS",
+      "return_code": 0,
+      "pytest_seconds": 258.52,
+      "counts": {
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": 91,
+        "error": 0
+      },
+      "log": "musa_ops_test_logs_rerun_20260827/tests__ops__test_reduce.py.log"
+    },
+    {
+      "file": "tests/ops/test_reduce_variance_conformance.py",
+      "physical_device": 4,
+      "status": "PASS",
+      "return_code": 0,
+      "pytest_seconds": 276.69,
+      "counts": {
+        "passed": 171,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "error": 0
+      },
+      "log": "musa_ops_test_logs_rerun_20260827/tests__ops__test_reduce_variance_conformance.py.log"
+    },
+    {
+      "file": "tests/ops/test_vector_norm.py",
+      "physical_device": 5,
+      "status": "PASS",
+      "return_code": 0,
+      "pytest_seconds": 292.72,
+      "counts": {
+        "passed": 94,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": 16,
+        "error": 0
+      },
+      "log": "musa_ops_test_logs_rerun_20260827/tests__ops__test_vector_norm.py.log"
+    }
+  ]
+}

@@ -1,0 +1,1377 @@
+{
+  "updated_at": "2026-08-28T06:43:51.235221+00:00",
+  "expected_ops": 12,
+  "completed_ops": 12,
+  "remaining_ops": 0,
+  "by_status": {
+    "meets_80": 12
+  },
+  "results": [
+    {
+      "op": "AlibiFwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_independent_elementwise.py",
+      "test_function": "test_alibi_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:37:45.007581+00:00",
+      "finished_at": "2026-08-28T06:38:11.975528+00:00",
+      "elapsed_seconds": 26.967,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_independent_elementwise.py::test_alibi_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/AlibiFwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/AlibiFwdOp/1787899065",
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_alibi_bench[llama-prefill-2k-fp16]",
+          "state": "passed",
+          "reported_op": "AlibiFwdOp",
+          "tileops_device_busy_ms": "0.6919",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "2.3667",
+          "ratio": 3.4207,
+          "timing": "musa-events",
+          "p10_ms": "0.6788",
+          "p90_ms": "0.6988",
+          "n_samples": "101",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_alibi_bench[llama-prefill-2k-bf16]",
+          "state": "passed",
+          "reported_op": "AlibiFwdOp",
+          "tileops_device_busy_ms": "0.6919",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "2.3683",
+          "ratio": 3.423,
+          "timing": "musa-events",
+          "p10_ms": "0.6792",
+          "p90_ms": "0.6991",
+          "n_samples": "103",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_alibi_bench[llama-prefill-4k-fp16]",
+          "state": "passed",
+          "reported_op": "AlibiFwdOp",
+          "tileops_device_busy_ms": "2.7103",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "8.8444",
+          "ratio": 3.2632,
+          "timing": "musa-events",
+          "p10_ms": "2.7044",
+          "p90_ms": "2.7128",
+          "n_samples": "30",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_alibi_bench[llama-prefill-4k-bf16]",
+          "state": "passed",
+          "reported_op": "AlibiFwdOp",
+          "tileops_device_busy_ms": "2.7052",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "8.8450",
+          "ratio": 3.2696,
+          "timing": "musa-events",
+          "p10_ms": "2.6960",
+          "p90_ms": "2.7124",
+          "n_samples": "32",
+          "dtype": "bfloat16"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 4,
+        "median_ratio": 3.3451500000000003,
+        "min_ratio": 3.2632,
+        "max_ratio": 3.423,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/AlibiFwdOp/pytest.log",
+        "junit": "raw/AlibiFwdOp/junit.xml",
+        "profile": "raw/AlibiFwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "BatchNormBwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_batch_norm.py",
+      "test_function": "test_batch_norm_bwd_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:38:11.978066+00:00",
+      "finished_at": "2026-08-28T06:38:54.418829+00:00",
+      "elapsed_seconds": 42.44,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_batch_norm.py::test_batch_norm_bwd_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/BatchNormBwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/BatchNormBwdOp/1787899091",
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_batch_norm_bwd_bench[resnet50-fc-float16]",
+          "state": "passed",
+          "reported_op": "BatchNormBwdOp",
+          "tileops_device_busy_ms": "0.1607",
+          "baseline_tag": "torch-autograd",
+          "baseline_device_busy_ms": "0.1313",
+          "ratio": 0.817,
+          "timing": "musa-events",
+          "p10_ms": "0.1533",
+          "p90_ms": "0.1673",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_batch_norm_bwd_bench[resnet50-stage1-float16]",
+          "state": "passed",
+          "reported_op": "BatchNormBwdOp",
+          "tileops_device_busy_ms": "0.1618",
+          "baseline_tag": "torch-autograd",
+          "baseline_device_busy_ms": "0.1337",
+          "ratio": 0.8264,
+          "timing": "musa-events",
+          "p10_ms": "0.1544",
+          "p90_ms": "0.1700",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_batch_norm_bwd_bench[resnet50-stage2-float16]",
+          "state": "passed",
+          "reported_op": "BatchNormBwdOp",
+          "tileops_device_busy_ms": "0.1588",
+          "baseline_tag": "torch-autograd",
+          "baseline_device_busy_ms": "0.1339",
+          "ratio": 0.8431,
+          "timing": "musa-events",
+          "p10_ms": "0.1511",
+          "p90_ms": "0.1918",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_batch_norm_bwd_bench[resnet50-stage3-float16]",
+          "state": "passed",
+          "reported_op": "BatchNormBwdOp",
+          "tileops_device_busy_ms": "0.1987",
+          "baseline_tag": "torch-autograd",
+          "baseline_device_busy_ms": "0.1615",
+          "ratio": 0.813,
+          "timing": "musa-events",
+          "p10_ms": "0.1968",
+          "p90_ms": "0.2095",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_batch_norm_bwd_bench[large-spatial-float16]",
+          "state": "passed",
+          "reported_op": "BatchNormBwdOp",
+          "tileops_device_busy_ms": "10.0471",
+          "baseline_tag": "torch-autograd",
+          "baseline_device_busy_ms": "21.2902",
+          "ratio": 2.119,
+          "timing": "musa-events",
+          "p10_ms": "9.9622",
+          "p90_ms": "10.1030",
+          "n_samples": "10",
+          "dtype": "float16"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 5,
+        "median_ratio": 0.8264,
+        "min_ratio": 0.813,
+        "max_ratio": 2.119,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/BatchNormBwdOp/pytest.log",
+        "junit": "raw/BatchNormBwdOp/junit.xml",
+        "profile": "raw/BatchNormBwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "BitwiseNotFwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_bitwise_not_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:38:54.421223+00:00",
+      "finished_at": "2026-08-28T06:39:14.117478+00:00",
+      "elapsed_seconds": 19.696,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_unary_elementwise.py::test_bitwise_not_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/BitwiseNotFwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/BitwiseNotFwdOp/1787899134",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_bitwise_not_bench[elementwise-16M-int32]",
+          "state": "passed",
+          "reported_op": "BitwiseNotFwdOp",
+          "tileops_device_busy_ms": "0.2036",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.1443",
+          "ratio": 0.7086,
+          "timing": "musa-events",
+          "p10_ms": "0.1983",
+          "p90_ms": "0.2096",
+          "n_samples": "200",
+          "dtype": "int32"
+        },
+        {
+          "name": "test_bitwise_not_bench[elementwise-16M-int64]",
+          "state": "passed",
+          "reported_op": "BitwiseNotFwdOp",
+          "tileops_device_busy_ms": "0.2994",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.2462",
+          "ratio": 0.8222,
+          "timing": "musa-events",
+          "p10_ms": "0.2767",
+          "p90_ms": "0.3029",
+          "n_samples": "200",
+          "dtype": "int64"
+        },
+        {
+          "name": "test_bitwise_not_bench[elementwise-256M-int32]",
+          "state": "passed",
+          "reported_op": "BitwiseNotFwdOp",
+          "tileops_device_busy_ms": "1.8489",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "1.6364",
+          "ratio": 0.8851,
+          "timing": "musa-events",
+          "p10_ms": "1.8265",
+          "p90_ms": "1.8619",
+          "n_samples": "47",
+          "dtype": "int32"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 3,
+        "median_ratio": 0.8222,
+        "min_ratio": 0.7086,
+        "max_ratio": 0.8851,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/BitwiseNotFwdOp/pytest.log",
+        "junit": "raw/BitwiseNotFwdOp/junit.xml",
+        "profile": "raw/BitwiseNotFwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "Expm1FwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_expm1_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:39:14.119261+00:00",
+      "finished_at": "2026-08-28T06:39:40.683992+00:00",
+      "elapsed_seconds": 26.564,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_unary_elementwise.py::test_expm1_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/Expm1FwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/Expm1FwdOp/1787899154",
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_expm1_bench[elementwise-16M-float16]",
+          "state": "passed",
+          "reported_op": "Expm1FwdOp",
+          "tileops_device_busy_ms": "0.1462",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.3273",
+          "ratio": 2.2384,
+          "timing": "musa-events",
+          "p10_ms": "0.1428",
+          "p90_ms": "0.1596",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_expm1_bench[elementwise-16M-bfloat16]",
+          "state": "passed",
+          "reported_op": "Expm1FwdOp",
+          "tileops_device_busy_ms": "0.1463",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.3491",
+          "ratio": 2.387,
+          "timing": "musa-events",
+          "p10_ms": "0.1427",
+          "p90_ms": "0.1496",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_expm1_bench[elementwise-16M-float32]",
+          "state": "passed",
+          "reported_op": "Expm1FwdOp",
+          "tileops_device_busy_ms": "0.2045",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.3308",
+          "ratio": 1.6174,
+          "timing": "musa-events",
+          "p10_ms": "0.2008",
+          "p90_ms": "0.2224",
+          "n_samples": "200",
+          "dtype": "float32"
+        },
+        {
+          "name": "test_expm1_bench[elementwise-256M-float16]",
+          "state": "passed",
+          "reported_op": "Expm1FwdOp",
+          "tileops_device_busy_ms": "0.8903",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "4.9994",
+          "ratio": 5.6154,
+          "timing": "musa-events",
+          "p10_ms": "0.8810",
+          "p90_ms": "0.9032",
+          "n_samples": "92",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_expm1_bench[elementwise-256M-bfloat16]",
+          "state": "passed",
+          "reported_op": "Expm1FwdOp",
+          "tileops_device_busy_ms": "0.8893",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "5.4415",
+          "ratio": 6.119,
+          "timing": "musa-events",
+          "p10_ms": "0.8809",
+          "p90_ms": "0.9066",
+          "n_samples": "91",
+          "dtype": "bfloat16"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 5,
+        "median_ratio": 2.387,
+        "min_ratio": 1.6174,
+        "max_ratio": 6.119,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/Expm1FwdOp/pytest.log",
+        "junit": "raw/Expm1FwdOp/junit.xml",
+        "profile": "raw/Expm1FwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "FloorDivideFwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_floor_divide_manifest_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:39:40.686962+00:00",
+      "finished_at": "2026-08-28T06:40:13.858190+00:00",
+      "elapsed_seconds": 33.171,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_elementwise_manifest.py::test_floor_divide_manifest_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/FloorDivideFwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/FloorDivideFwdOp/1787899180",
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_floor_divide_manifest_bench[hidden-state-prefill-float16]",
+          "state": "passed",
+          "reported_op": "FloorDivideFwdOp",
+          "tileops_device_busy_ms": "0.1308",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.3170",
+          "ratio": 2.4236,
+          "timing": "musa-events",
+          "p10_ms": "0.1286",
+          "p90_ms": "0.1350",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_floor_divide_manifest_bench[hidden-state-prefill-bfloat16]",
+          "state": "passed",
+          "reported_op": "FloorDivideFwdOp",
+          "tileops_device_busy_ms": "0.1308",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.3212",
+          "ratio": 2.4554,
+          "timing": "musa-events",
+          "p10_ms": "0.1292",
+          "p90_ms": "0.1337",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_floor_divide_manifest_bench[hidden-state-prefill-float32]",
+          "state": "passed",
+          "reported_op": "FloorDivideFwdOp",
+          "tileops_device_busy_ms": "0.1748",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.2909",
+          "ratio": 1.6647,
+          "timing": "musa-events",
+          "p10_ms": "0.1734",
+          "p90_ms": "0.1764",
+          "n_samples": "200",
+          "dtype": "float32"
+        },
+        {
+          "name": "test_floor_divide_manifest_bench[cnn-feat-broadcast-float16]",
+          "state": "passed",
+          "reported_op": "FloorDivideFwdOp",
+          "tileops_device_busy_ms": "0.1314",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.4160",
+          "ratio": 3.1646,
+          "timing": "musa-events",
+          "p10_ms": "0.1299",
+          "p90_ms": "0.1498",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_floor_divide_manifest_bench[cnn-feat-broadcast-bfloat16]",
+          "state": "passed",
+          "reported_op": "FloorDivideFwdOp",
+          "tileops_device_busy_ms": "0.1318",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.4184",
+          "ratio": 3.1735,
+          "timing": "musa-events",
+          "p10_ms": "0.1298",
+          "p90_ms": "0.1781",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_floor_divide_manifest_bench[cnn-feat-broadcast-float32]",
+          "state": "passed",
+          "reported_op": "FloorDivideFwdOp",
+          "tileops_device_busy_ms": "0.1805",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.4000",
+          "ratio": 2.2158,
+          "timing": "musa-events",
+          "p10_ms": "0.1785",
+          "p90_ms": "0.1839",
+          "n_samples": "200",
+          "dtype": "float32"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 6,
+        "median_ratio": 2.4395,
+        "min_ratio": 1.6647,
+        "max_ratio": 3.1735,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/FloorDivideFwdOp/pytest.log",
+        "junit": "raw/FloorDivideFwdOp/junit.xml",
+        "profile": "raw/FloorDivideFwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "IsfiniteFwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_isfinite_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:40:13.860300+00:00",
+      "finished_at": "2026-08-28T06:40:57.344092+00:00",
+      "elapsed_seconds": 43.483,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_unary_elementwise.py::test_isfinite_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/IsfiniteFwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/IsfiniteFwdOp/1787899213",
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_isfinite_bench[elementwise-16M-float16]",
+          "state": "passed",
+          "reported_op": "IsfiniteFwdOp",
+          "tileops_device_busy_ms": "0.1279",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "3.7852",
+          "ratio": 29.5999,
+          "timing": "musa-events",
+          "p10_ms": "0.0804",
+          "p90_ms": "0.1313",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_isfinite_bench[elementwise-16M-bfloat16]",
+          "state": "passed",
+          "reported_op": "IsfiniteFwdOp",
+          "tileops_device_busy_ms": "0.1278",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "3.7798",
+          "ratio": 29.5762,
+          "timing": "musa-events",
+          "p10_ms": "0.1251",
+          "p90_ms": "0.1330",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_isfinite_bench[elementwise-16M-float32]",
+          "state": "passed",
+          "reported_op": "IsfiniteFwdOp",
+          "tileops_device_busy_ms": "0.1660",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "4.0606",
+          "ratio": 24.4673,
+          "timing": "musa-events",
+          "p10_ms": "0.1633",
+          "p90_ms": "0.1682",
+          "n_samples": "200",
+          "dtype": "float32"
+        },
+        {
+          "name": "test_isfinite_bench[elementwise-256M-float16]",
+          "state": "passed",
+          "reported_op": "IsfiniteFwdOp",
+          "tileops_device_busy_ms": "0.7288",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "227.8711",
+          "ratio": 312.6834,
+          "timing": "musa-events",
+          "p10_ms": "0.7231",
+          "p90_ms": "0.7348",
+          "n_samples": "108",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_isfinite_bench[elementwise-256M-bfloat16]",
+          "state": "passed",
+          "reported_op": "IsfiniteFwdOp",
+          "tileops_device_busy_ms": "0.7189",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "232.8719",
+          "ratio": 323.9372,
+          "timing": "musa-events",
+          "p10_ms": "0.7137",
+          "p90_ms": "0.7269",
+          "n_samples": "85",
+          "dtype": "bfloat16"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 5,
+        "median_ratio": 29.5999,
+        "min_ratio": 24.4673,
+        "max_ratio": 323.9372,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/IsfiniteFwdOp/pytest.log",
+        "junit": "raw/IsfiniteFwdOp/junit.xml",
+        "profile": "raw/IsfiniteFwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "Log1pFwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_unary_elementwise.py",
+      "test_function": "test_log1p_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:40:57.350416+00:00",
+      "finished_at": "2026-08-28T06:41:25.527964+00:00",
+      "elapsed_seconds": 28.177,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_unary_elementwise.py::test_log1p_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/Log1pFwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/Log1pFwdOp/1787899257",
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_log1p_bench[elementwise-16M-float16]",
+          "state": "passed",
+          "reported_op": "Log1pFwdOp",
+          "tileops_device_busy_ms": "0.1480",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.2484",
+          "ratio": 1.6778,
+          "timing": "musa-events",
+          "p10_ms": "0.1440",
+          "p90_ms": "0.1670",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_log1p_bench[elementwise-16M-bfloat16]",
+          "state": "passed",
+          "reported_op": "Log1pFwdOp",
+          "tileops_device_busy_ms": "0.1493",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.2717",
+          "ratio": 1.82,
+          "timing": "musa-events",
+          "p10_ms": "0.1467",
+          "p90_ms": "0.1543",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_log1p_bench[elementwise-16M-float32]",
+          "state": "passed",
+          "reported_op": "Log1pFwdOp",
+          "tileops_device_busy_ms": "0.2093",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.2489",
+          "ratio": 1.1894,
+          "timing": "musa-events",
+          "p10_ms": "0.2069",
+          "p90_ms": "0.2143",
+          "n_samples": "200",
+          "dtype": "float32"
+        },
+        {
+          "name": "test_log1p_bench[elementwise-256M-float16]",
+          "state": "passed",
+          "reported_op": "Log1pFwdOp",
+          "tileops_device_busy_ms": "1.1768",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "3.6035",
+          "ratio": 3.0621,
+          "timing": "musa-events",
+          "p10_ms": "1.1542",
+          "p90_ms": "1.1830",
+          "n_samples": "71",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_log1p_bench[elementwise-256M-bfloat16]",
+          "state": "passed",
+          "reported_op": "Log1pFwdOp",
+          "tileops_device_busy_ms": "1.2495",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "4.0087",
+          "ratio": 3.2082,
+          "timing": "musa-events",
+          "p10_ms": "1.2286",
+          "p90_ms": "1.3257",
+          "n_samples": "65",
+          "dtype": "bfloat16"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 5,
+        "median_ratio": 1.82,
+        "min_ratio": 1.1894,
+        "max_ratio": 3.2082,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/Log1pFwdOp/pytest.log",
+        "junit": "raw/Log1pFwdOp/junit.xml",
+        "profile": "raw/Log1pFwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "MHCPostOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_mhc.py",
+      "test_function": "test_mhc_post_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:41:25.531800+00:00",
+      "finished_at": "2026-08-28T06:41:57.314362+00:00",
+      "elapsed_seconds": 31.782,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_mhc.py::test_mhc_post_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/MHCPostOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/MHCPostOp/1787899285",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_mhc_post_bench[post-small]",
+          "state": "passed",
+          "reported_op": "MHCPostOp",
+          "tileops_device_busy_ms": "0.0725",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "0.0754",
+          "ratio": 1.04,
+          "timing": "musa-events",
+          "p10_ms": "0.0712",
+          "p90_ms": "0.0773",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_mhc_post_bench[post-medium]",
+          "state": "passed",
+          "reported_op": "MHCPostOp",
+          "tileops_device_busy_ms": "0.0777",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "0.1131",
+          "ratio": 1.4546,
+          "timing": "musa-events",
+          "p10_ms": "0.0724",
+          "p90_ms": "0.0810",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_mhc_post_bench[post-large]",
+          "state": "passed",
+          "reported_op": "MHCPostOp",
+          "tileops_device_busy_ms": "0.0723",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "0.0766",
+          "ratio": 1.0603,
+          "timing": "musa-events",
+          "p10_ms": "0.0710",
+          "p90_ms": "0.0766",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 3,
+        "median_ratio": 1.0603,
+        "min_ratio": 1.04,
+        "max_ratio": 1.4546,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/MHCPostOp/pytest.log",
+        "junit": "raw/MHCPostOp/junit.xml",
+        "profile": "raw/MHCPostOp/profile_run.log"
+      }
+    },
+    {
+      "op": "MaxPool3dFwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_pool.py",
+      "test_function": "test_max_pool3d_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:41:57.318306+00:00",
+      "finished_at": "2026-08-28T06:42:30.146058+00:00",
+      "elapsed_seconds": 32.827,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_pool.py::test_max_pool3d_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/MaxPool3dFwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/MaxPool3dFwdOp/1787899317",
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_max_pool3d_bench[c3d-pool1-float16]",
+          "state": "passed",
+          "reported_op": "MaxPool3dFwdOp",
+          "tileops_device_busy_ms": "0.3783",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "0.9778",
+          "ratio": 2.5843,
+          "timing": "musa-events",
+          "p10_ms": "0.3752",
+          "p90_ms": "0.4580",
+          "n_samples": "180",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_max_pool3d_bench[c3d-pool2-float16]",
+          "state": "passed",
+          "reported_op": "MaxPool3dFwdOp",
+          "tileops_device_busy_ms": "0.1668",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "0.2168",
+          "ratio": 1.2998,
+          "timing": "musa-events",
+          "p10_ms": "0.1609",
+          "p90_ms": "0.2166",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_max_pool3d_bench[medicalnet-stem-bfloat16]",
+          "state": "passed",
+          "reported_op": "MaxPool3dFwdOp",
+          "tileops_device_busy_ms": "0.8364",
+          "baseline_tag": "torch-ref",
+          "baseline_device_busy_ms": "0.8872",
+          "ratio": 1.0607,
+          "timing": "musa-events",
+          "p10_ms": "0.8313",
+          "p90_ms": "0.8536",
+          "n_samples": "100",
+          "dtype": "bfloat16"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 3,
+        "median_ratio": 1.2998,
+        "min_ratio": 1.0607,
+        "max_ratio": 2.5843,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/MaxPool3dFwdOp/pytest.log",
+        "junit": "raw/MaxPool3dFwdOp/junit.xml",
+        "profile": "raw/MaxPool3dFwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "PowFwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_pow_manifest_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:42:30.150254+00:00",
+      "finished_at": "2026-08-28T06:43:03.770628+00:00",
+      "elapsed_seconds": 33.62,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_elementwise_manifest.py::test_pow_manifest_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/PowFwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/PowFwdOp/1787899350",
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_pow_manifest_bench[hidden-state-prefill-float16]",
+          "state": "passed",
+          "reported_op": "PowFwdOp",
+          "tileops_device_busy_ms": "0.1345",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.1461",
+          "ratio": 1.0859,
+          "timing": "musa-events",
+          "p10_ms": "0.0884",
+          "p90_ms": "0.1517",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_pow_manifest_bench[hidden-state-prefill-bfloat16]",
+          "state": "passed",
+          "reported_op": "PowFwdOp",
+          "tileops_device_busy_ms": "0.1332",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.1589",
+          "ratio": 1.1931,
+          "timing": "musa-events",
+          "p10_ms": "0.1310",
+          "p90_ms": "0.1507",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_pow_manifest_bench[hidden-state-prefill-float32]",
+          "state": "passed",
+          "reported_op": "PowFwdOp",
+          "tileops_device_busy_ms": "0.1765",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.1369",
+          "ratio": 0.7757,
+          "timing": "musa-events",
+          "p10_ms": "0.1749",
+          "p90_ms": "0.1820",
+          "n_samples": "200",
+          "dtype": "float32"
+        },
+        {
+          "name": "test_pow_manifest_bench[cnn-feat-broadcast-float16]",
+          "state": "passed",
+          "reported_op": "PowFwdOp",
+          "tileops_device_busy_ms": "0.1333",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.2002",
+          "ratio": 1.5017,
+          "timing": "musa-events",
+          "p10_ms": "0.1309",
+          "p90_ms": "0.1492",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_pow_manifest_bench[cnn-feat-broadcast-bfloat16]",
+          "state": "passed",
+          "reported_op": "PowFwdOp",
+          "tileops_device_busy_ms": "0.1316",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.2173",
+          "ratio": 1.6511,
+          "timing": "musa-events",
+          "p10_ms": "0.1298",
+          "p90_ms": "0.1364",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_pow_manifest_bench[cnn-feat-broadcast-float32]",
+          "state": "passed",
+          "reported_op": "PowFwdOp",
+          "tileops_device_busy_ms": "0.1835",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.1905",
+          "ratio": 1.0383,
+          "timing": "musa-events",
+          "p10_ms": "0.1806",
+          "p90_ms": "0.1895",
+          "n_samples": "200",
+          "dtype": "float32"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 6,
+        "median_ratio": 1.1395,
+        "min_ratio": 0.7757,
+        "max_ratio": 1.6511,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/PowFwdOp/pytest.log",
+        "junit": "raw/PowFwdOp/junit.xml",
+        "profile": "raw/PowFwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "PreluFwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_prelu_manifest_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:43:03.773653+00:00",
+      "finished_at": "2026-08-28T06:43:26.823740+00:00",
+      "elapsed_seconds": 23.05,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_elementwise_manifest.py::test_prelu_manifest_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/PreluFwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/PreluFwdOp/1787899383",
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_prelu_manifest_bench[cnn-feat-per-channel-float16]",
+          "state": "passed",
+          "reported_op": "PreluFwdOp",
+          "tileops_device_busy_ms": "0.1602",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.1444",
+          "ratio": 0.9014,
+          "timing": "musa-events",
+          "p10_ms": "0.1578",
+          "p90_ms": "0.1655",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_prelu_manifest_bench[cnn-feat-per-channel-bfloat16]",
+          "state": "passed",
+          "reported_op": "PreluFwdOp",
+          "tileops_device_busy_ms": "0.1729",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.1553",
+          "ratio": 0.8981,
+          "timing": "musa-events",
+          "p10_ms": "0.1654",
+          "p90_ms": "0.1797",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_prelu_manifest_bench[cnn-feat-per-channel-deep-float16]",
+          "state": "passed",
+          "reported_op": "PreluFwdOp",
+          "tileops_device_busy_ms": "0.1100",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.0833",
+          "ratio": 0.7575,
+          "timing": "musa-events",
+          "p10_ms": "0.1067",
+          "p90_ms": "0.1128",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_prelu_manifest_bench[cnn-feat-per-channel-deep-bfloat16]",
+          "state": "passed",
+          "reported_op": "PreluFwdOp",
+          "tileops_device_busy_ms": "0.1273",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.0892",
+          "ratio": 0.7008,
+          "timing": "musa-events",
+          "p10_ms": "0.1252",
+          "p90_ms": "0.1291",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 4,
+        "median_ratio": 0.8278,
+        "min_ratio": 0.7008,
+        "max_ratio": 0.9014,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/PreluFwdOp/pytest.log",
+        "junit": "raw/PreluFwdOp/junit.xml",
+        "profile": "raw/PreluFwdOp/profile_run.log"
+      }
+    },
+    {
+      "op": "SoftplusFwdOp",
+      "git_head": "c04a9856631a42dc743782a482b1f2f1d00d1e05",
+      "bench_file": "benchmarks/ops/bench_elementwise_manifest.py",
+      "test_function": "test_softplus_manifest_bench",
+      "physical_device": 1,
+      "process_local_device": 0,
+      "started_at": "2026-08-28T06:43:26.826890+00:00",
+      "finished_at": "2026-08-28T06:43:51.230800+00:00",
+      "elapsed_seconds": 24.403,
+      "timeout_seconds": 1800,
+      "timed_out": false,
+      "returncode": 0,
+      "command": [
+        "/usr/bin/python",
+        "-u",
+        "-m",
+        "pytest",
+        "-q",
+        "/host/zdl/TileOPs/benchmarks/ops/bench_elementwise_manifest.py::test_softplus_manifest_bench",
+        "--rootdir=/host/zdl/TileOPs",
+        "--tb=short",
+        "--junitxml=/host/zdl/TileOPs/docs/reports/non_q3_perf_20260828/repeat_idle_gpu1/raw/SoftplusFwdOp/junit.xml"
+      ],
+      "cache_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/cache",
+      "tmp_dir": "/tmp/tileops_non_q3_perf_20260828/gpu1/SoftplusFwdOp/1787899406",
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0
+      },
+      "rows": [
+        {
+          "name": "test_softplus_manifest_bench[mlp-hidden-float16]",
+          "state": "passed",
+          "reported_op": "SoftplusFwdOp",
+          "tileops_device_busy_ms": "0.1297",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.0975",
+          "ratio": 0.7518,
+          "timing": "musa-events",
+          "p10_ms": "0.1052",
+          "p90_ms": "0.1350",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_softplus_manifest_bench[mlp-hidden-bfloat16]",
+          "state": "passed",
+          "reported_op": "SoftplusFwdOp",
+          "tileops_device_busy_ms": "0.1307",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.0980",
+          "ratio": 0.7494,
+          "timing": "musa-events",
+          "p10_ms": "0.1288",
+          "p90_ms": "0.1600",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        },
+        {
+          "name": "test_softplus_manifest_bench[mlp-hidden-wide-float16]",
+          "state": "passed",
+          "reported_op": "SoftplusFwdOp",
+          "tileops_device_busy_ms": "0.1893",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.1791",
+          "ratio": 0.9463,
+          "timing": "musa-events",
+          "p10_ms": "0.1591",
+          "p90_ms": "0.1966",
+          "n_samples": "200",
+          "dtype": "float16"
+        },
+        {
+          "name": "test_softplus_manifest_bench[mlp-hidden-wide-bfloat16]",
+          "state": "passed",
+          "reported_op": "SoftplusFwdOp",
+          "tileops_device_busy_ms": "0.1897",
+          "baseline_tag": "torch",
+          "baseline_device_busy_ms": "0.1795",
+          "ratio": 0.9458,
+          "timing": "musa-events",
+          "p10_ms": "0.1883",
+          "p90_ms": "0.1943",
+          "n_samples": "200",
+          "dtype": "bfloat16"
+        }
+      ],
+      "classification": {
+        "comparable_rows": 4,
+        "median_ratio": 0.8488,
+        "min_ratio": 0.7494,
+        "max_ratio": 0.9463,
+        "timing_methods": [
+          "musa-events"
+        ],
+        "op_mismatches": 0,
+        "status": "meets_80",
+        "reason": "median ratio >=0.80 and no representative row <0.60"
+      },
+      "artifacts": {
+        "pytest_log": "raw/SoftplusFwdOp/pytest.log",
+        "junit": "raw/SoftplusFwdOp/junit.xml",
+        "profile": "raw/SoftplusFwdOp/profile_run.log"
+      }
+    }
+  ]
+}

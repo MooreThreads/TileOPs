@@ -1,0 +1,4 @@
+interface:
+  display_name: "Profile TileLang MUSA"
+  short_description: "Benchmark TileLang kernels on MUSA"
+  default_prompt: "Use $profiling-tilelang-musa-programs to measure this TileLang MUSA kernel."

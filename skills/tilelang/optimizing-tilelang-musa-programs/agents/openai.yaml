@@ -1,0 +1,4 @@
+interface:
+  display_name: "Optimize TileLang MUSA"
+  short_description: "Tune TileLang kernels on MUSA"
+  default_prompt: "Use $optimizing-tilelang-musa-programs to improve this correct TileLang MUSA kernel."
