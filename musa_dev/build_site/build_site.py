@@ -660,6 +660,11 @@ def evaluation_payload(operators, history=None):
     )
     report = importlib.util.module_from_spec(report_spec)
     report_spec.loader.exec_module(report)
+    sol_spec = importlib.util.spec_from_file_location(
+        "tileops_nightly_sol", root / "scripts/nightly/sol.py"
+    )
+    sol_report = importlib.util.module_from_spec(sol_spec)
+    sol_spec.loader.exec_module(sol_report)
     profiles = {}
 
     def elapsed(record, phase):
@@ -706,7 +711,7 @@ def evaluation_payload(operators, history=None):
             timings = benchmark_timings(case, props)
             sol = None
             if profile is not None and case["status"] == "passed":
-                sol = report._compute_sol(
+                sol = sol_report._compute_sol(
                     {
                         "tileops_flops": numeric_value(props.get("tileops_flops")),
                         "tileops_bytes": numeric_value(props.get("tileops_bytes")),
