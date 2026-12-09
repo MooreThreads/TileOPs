@@ -701,6 +701,10 @@ def getitem_wide_float16_row_index() -> None:
 
     @wraps(original_getitem)
     def getitem(input, index):
+        if input.device.type == "musa" and input.dtype == torch.float8_e8m0fnu:
+            # Advanced indexing copies scale codes unchanged. Index their byte
+            # representation because this torch-musa has no e8m0 Index kernel.
+            return original_getitem(input.view(torch.uint8), index).view(input.dtype)
         if (
             input.device.type == "musa"
             and input.dtype == torch.float16
@@ -770,6 +774,15 @@ def where_contiguous_2d_float64() -> None:
         return original_where(*args, **kwargs)
 
     torch.where = where
+    original_tensor_where = torch.Tensor.where
+
+    @wraps(original_tensor_where)
+    def tensor_where(input, condition, other):
+        if input.device.type == "musa" and input.dtype == torch.float64:
+            return where(condition, input, other)
+        return original_tensor_where(input, condition, other)
+
+    torch.Tensor.where = tensor_where
 
 
 def clone_large_contiguous_3d_dtype_half() -> None:
@@ -826,6 +839,99 @@ def cat_dim_neg2_dtype_bfloat16_large() -> None:
     torch.cat = cat
 
 
+def truediv_same_shape_2d_float32() -> None:
+    """Keep exact power-of-two ratios in the FP8 query verifier.
+
+    The MUSA float32 tensor division can miss an exact quotient by one ULP.
+    Widen this no-gradient matrix form for division, then round back to float32.
+    """
+    original = torch.Tensor.__truediv__
+
+    @wraps(original)
+    def truediv(input, other):
+        if (
+            input.device.type == "musa"
+            and input.dtype == torch.float32
+            and input.ndim == 2
+            and isinstance(other, torch.Tensor)
+            and other.device == input.device
+            and other.dtype == torch.float32
+            and other.shape == input.shape
+            and not input.requires_grad
+            and not other.requires_grad
+        ):
+            return original(input.double(), other.double()).float()
+        return original(input, other)
+
+    torch.Tensor.__truediv__ = truediv
+
+
+def log_1d_float32_subnormal() -> None:
+    original = torch.log
+
+    @wraps(original)
+    def log(input, *, out=None):
+        result = original(input, out=out)
+        if (
+            out is None
+            and input.device.type == "musa"
+            and input.dtype == torch.float32
+            and input.ndim == 1
+            and not input.requires_grad
+        ):
+            subnormal = (input > 0) & (input < torch.finfo(torch.float32).tiny)
+            result = torch.where(subnormal, original(input.double()).float(), result)
+        return result
+
+    torch.log = log
+
+
+def logsumexp_2d_last_dim_infinite() -> None:
+    original = torch.logsumexp
+
+    @wraps(original)
+    def logsumexp(input, dim, keepdim=False, *, out=None):
+        result = original(input, dim, keepdim=keepdim, out=out)
+        if (
+            out is None
+            and input.device.type == "musa"
+            and input.dtype == torch.float32
+            and input.ndim == 2
+            and dim in (-1, 1)
+            and input.shape[1] > 0
+            and not input.requires_grad
+        ):
+            peak = input.amax(dim=dim, keepdim=keepdim)
+            result = torch.where(torch.isinf(peak), peak, result)
+        return result
+
+    torch.logsumexp = logsumexp
+
+
+def max_pool2d_indices_float32_negative_infinity() -> None:
+    def wrap(original):
+        @wraps(original)
+        def pool(input, *args, **kwargs):
+            result = original(input, *args, **kwargs)
+            if (
+                isinstance(result, tuple)
+                and input.device.type == "musa"
+                and input.dtype == torch.float32
+                and input.ndim == 4
+                and not input.requires_grad
+            ):
+                values, indices = result
+                selected = input.flatten(2).gather(2, indices.flatten(2)).reshape(values.shape)
+                values = torch.where(torch.isneginf(selected), selected, values)
+                return values, indices
+            return result
+
+        return pool
+
+    torch.nn.functional.max_pool2d = wrap(torch.nn.functional.max_pool2d)
+    torch.nn.functional.max_pool2d_with_indices = wrap(torch.nn.functional.max_pool2d_with_indices)
+
+
 def install() -> None:
     count_nonzero_dtype_complex()
     all_dim_none()
@@ -864,3 +970,7 @@ def install() -> None:
     getitem_wide_float16_row_index()
     tensor_single_musa_int64_scalar()
     where_contiguous_2d_float64()
+    truediv_same_shape_2d_float32()
+    log_1d_float32_subnormal()
+    logsumexp_2d_last_dim_infinite()
+    max_pool2d_indices_float32_negative_infinity()

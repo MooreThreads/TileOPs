@@ -20,6 +20,12 @@ MUSA 后端通过 `compat/__init__.py` 统一安装已启用的兼容补丁。
 
 `where_contiguous_2d_float64`：`torch.where` 无法选择同形状的 MUSA 连续二维 FP64 张量。对无梯度的普通调用使用等宽整数按位选择，保留 NaN、符号零和其他 FP64 位模式，不改变 CPU 路径。
 
+该兼容路径也覆盖同样参数形式的 `Tensor.where`，用于融合 GEMM 的参考校验。
+
+`truediv_same_shape_2d_float32`：FP8 查询校验中的同形状二维 FP32 张量除法，会将精确的二次幂商算偏一个 ULP。仅对 MUSA 无梯度的该参数形式，先升为 FP64 相除再转回 FP32；保留原有严格校验。
+
+MUSA 的 `float8_e8m0fnu` 索引缺少实现，按 uint8 存储编码索引后恢复 dtype，供带 scales 的 MoE 预排列使用。
+
 `softmax_2d_last_dim_special_values`：MUSA 二维末维 softmax 的大张量修正按完整行分块，避免整矩阵 FP64 临时分配。无梯度的 eager 路径只对原输出含零的块执行原 FP64 修正；非有限行仍按原规则置 NaN，编译和图捕获路径保留逐块修正，CPU、FP16 和梯度路径不变。
 
 `einsum_dtype_float32_abcd_dbe`：MUSA FP32 的 `abcd,dbe->abce` 收缩可能把全掩码行中的 NaN 传播到其他行。仅对不涉及广播的调用使用等价的转置批量矩阵乘法，保留原有的 NaN 行，不改动参考计算的掩码逻辑。
@@ -37,3 +43,17 @@ MXFP4 分组 GEMM 对照计算用到的 `float8_e8m0fnu` 转换和复制在 MUSA
 ## TileKernels
 
 TileKernels 的配置及量化模块通过 `torch.musa` 查询设备属性，不修改全局 `torch.cuda`。逐 token FP4 E2M1 和 FP8 E4M3 量化的非原地入口使用 MUSA 编译目标；计算 BF16 逆缩放因子时复用 FP32 路径再转换为 BF16，避免将 32 位移位结果重解释为 16 位。该适配不改变其他量化格式的编译目标。
+
+## 数值边界参考兼容
+
+以下问题已通过 CPU、原生 PyTorch MUSA 和 TileOPs 三方对照复现；TileOPs 的输出与 CPU 一致。修正在 MUSA 无梯度参考路径生效，保留用例原有的严格校验。
+
+- `log_1d_float32_subnormal`：一维 FP32 的正次正规数被原生 `torch.log` 当作零。仅替换这些元素，用 FP64 对数计算后转换回 FP32；其他元素保留原输出。
+- `logsumexp_2d_last_dim_infinite`：二维 FP32 末维归约的全负无穷行返回 NaN。按该行最大值修复无穷结果，含 NaN 的行仍传播 NaN。
+- `max_pool2d_indices_float32_negative_infinity`：四维 FP32 带索引池化将全负无穷窗口返回为最小有限值。按输出索引读取对应输入值，恢复负无穷；保留原索引。
+
+## Triton 编译器
+
+`install_fpclass_compat`：将 MUSA 编译器无法处理的标量和向量 `llvm.is.fpclass.f32` 转为 IEEE 位分类，保留正负零、次正规数、无穷以及两类 NaN 的语义。
+
+`install_sdk_toolchain_compat`：针对 `3.6.0+musa5.3.0` Triton 与 LLVM 14 SDK 的组合，在 MP31/MP32 默认使用 SDK 的 llc 和 ld.lld，避免自带 LLVM 20 生成 SDK 未提供的 `__mt_div_prec_f32`。选项在编译缓存键形成前生效；显式指定的编译器路径优先。
