@@ -61,8 +61,9 @@ class MusaEmbeddingKernel(EmbeddingKernel):
     devices = frozenset({"musa"})
     supported_archs = [31, 32]
 
-    def __init__(self, dim, dtype, index_dtype, device_index=None):
-        super().__init__(dim, dtype, index_dtype, device_index=device_index)
+    def __init__(self, call):
+        super().__init__(call)
+        index_dtype = call.index_dtype
         self.index_dtype = self.dtype_to_str(index_dtype)
 
     @cached_property

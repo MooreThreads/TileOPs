@@ -95,4 +95,8 @@ class DropoutKernel(MusaKernel, _DropoutKernel):
         return self._build_kernel(cfg, aligned)(cfg["threads"], cfg["num_per_thread"])
 
     def forward(self, x, seed, offset):
-        return self.program(self._compile, x.data_ptr() % _VECTOR_BYTES == 0)(x, seed, offset)
+        flat = x.contiguous().reshape(-1)
+        result = self.program(self._compile, flat.data_ptr() % _VECTOR_BYTES == 0)(
+            flat, seed, offset
+        )
+        return result.reshape(x.shape)

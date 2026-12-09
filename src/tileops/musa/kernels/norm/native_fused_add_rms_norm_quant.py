@@ -652,7 +652,7 @@ class FusedAddRMSNormPerTokenQuantKernel(_FusedAddRMSNormPerTokenQuantBase):
         """Run the fused add, RMSNorm and quantization over the trailing ``N`` elements.
 
         Args:
-            x: ``(rows, N)`` on a CUDA device.
+            x: ``(*B, N)`` on a MUSA device.
             residual: Shaped like *x*, on the same device.
             weight: Affine scale holding ``N`` elements, on the same device.
 
@@ -660,10 +660,10 @@ class FusedAddRMSNormPerTokenQuantKernel(_FusedAddRMSNormPerTokenQuantBase):
             ``[q, scale, residual_out]``.
 
         Raises:
-            ValueError: An input is not on a CUDA device.
+            ValueError: An input is not on a MUSA device.
         """
         self._require_devices(x=x, residual=residual, weight=weight)
-        m = x.shape[0]
+        m = x.numel() // self.N
         sm_count = self.build_target.sm_count
         cluster = _held_cluster(self.N, m, self.build_target.arch, sm_count)
         chunk = self.N // cluster
@@ -672,7 +672,7 @@ class FusedAddRMSNormPerTokenQuantKernel(_FusedAddRMSNormPerTokenQuantBase):
             residual.reshape(m * cluster, chunk),
             weight.reshape(cluster, chunk),
         )
-        return [q.reshape(m, self.N), scale, residual_out.reshape(m, self.N)]
+        return [q.reshape(x.shape), scale.reshape(*x.shape[:-1], 1), residual_out.reshape(x.shape)]
 
     def _compile(self, cfg: dict, m: int, cluster: int, sm_count: int):
         """The program for *m* rows, each split across *cluster* CTAs, on *sm_count* SMs."""
@@ -718,7 +718,7 @@ class FusedAddRMSNormPerTokenQuantStreamKernel(_FusedAddRMSNormPerTokenQuantBase
         """Run the fused add, RMSNorm and quantization over the trailing ``N`` elements.
 
         Args:
-            x: ``(rows, N)`` on a CUDA device.
+            x: ``(*B, N)`` on a MUSA device.
             residual: Shaped like *x*, on the same device.
             weight: Affine scale holding ``N`` elements, on the same device.
 
@@ -726,10 +726,14 @@ class FusedAddRMSNormPerTokenQuantStreamKernel(_FusedAddRMSNormPerTokenQuantBase
             ``[q, scale, residual_out]``.
 
         Raises:
-            ValueError: An input is not on a CUDA device.
+            ValueError: An input is not on a MUSA device.
         """
         self._require_devices(x=x, residual=residual, weight=weight)
-        return self.program(self._compile, x.shape[0])(x, residual, weight)
+        rows = x.numel() // self.N
+        q, scale, residual_out = self.program(self._compile, rows)(
+            x.reshape(rows, self.N), residual.reshape(rows, self.N), weight
+        )
+        return [q.reshape(x.shape), scale.reshape(*x.shape[:-1], 1), residual_out.reshape(x.shape)]
 
     def _compile(self, cfg: dict, m: int):
         """The program for *m* rows."""

@@ -361,8 +361,6 @@ class MusaEngramGateConvBwdKernel(_EngramGateConvBwdKernel):
 
         return launch
 
-    def __init__(self, M, seq_len, d, dtype, sm_count, config=None):
-        self.M = M
-        self.seq_len = seq_len
-        self.sm_count = sm_count
-        super().__init__(M, seq_len, d, dtype, sm_count, config)
+    def __init__(self, call):
+        self.M, self.seq_len, self.sm_count = call.m, call.seq_len, call.sm_count
+        super().__init__(call)

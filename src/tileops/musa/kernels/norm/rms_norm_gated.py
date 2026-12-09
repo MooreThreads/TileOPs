@@ -398,30 +398,15 @@ def _rms_norm_affine_row(width, eps, threads):
 class RMSNormGatedKernel(MusaNormKernel, SharedRMSNormGatedKernel):
     general = False
 
-    def __init__(
-        self,
-        n,
-        group,
-        eps,
-        norm_before_gate,
-        activation,
-        dtype,
-        weight_dtype,
-        bias_dtype,
-        z_dtype,
-        config=None,
-    ):
-        super().__init__(
-            n,
-            group,
-            eps,
-            norm_before_gate,
-            activation,
-            dtype,
-            weight_dtype,
-            bias_dtype,
-            z_dtype,
-            config,
+    def __init__(self, call):
+        super().__init__(call)
+        n, group, eps = call.n, call.group, call.eps
+        norm_before_gate, activation = call.norm_before_gate, call.activation
+        dtype, weight_dtype, bias_dtype, z_dtype = (
+            call.dtype,
+            call.weight_dtype,
+            call.bias_dtype,
+            call.z_dtype,
         )
         self.kernel = _rms_norm_gated_kernel(
             n,
@@ -436,8 +421,7 @@ class RMSNormGatedKernel(MusaNormKernel, SharedRMSNormGatedKernel):
         )
         self._pre_gate = None
         if (
-            config is None
-            and not norm_before_gate
+            not norm_before_gate
             and activation == "silu"
             and dtype == z_dtype == torch.bfloat16
             and weight_dtype in (torch.bfloat16, torch.float32)
@@ -448,8 +432,7 @@ class RMSNormGatedKernel(MusaNormKernel, SharedRMSNormGatedKernel):
         self._warp_gate = None
         warp_elements = WARP_LANES * _WARP_GATE_VECTOR
         if (
-            config is None
-            and norm_before_gate
+            norm_before_gate
             and activation in ("silu", "sigmoid")
             and bias_dtype is None
             and dtype == weight_dtype == z_dtype

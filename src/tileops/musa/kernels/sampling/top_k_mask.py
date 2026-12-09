@@ -56,7 +56,9 @@ def _top_k_mask_kernel(batch: int, vocab: int, dtype: str, *, force_unaligned: b
     # digit is above the ones the pass counts.
     slabs = bins + 1
 
-    @tilelang.jit(compile_flags=csrc_include("streaming_load.h", "top_k_mask_helper.h"))
+    @tilelang.jit(
+        compile_flags=csrc_include("streaming_load.h", "top_k_mask_helper.h", backend="musa")
+    )
     def _top_k_mask_func(threads: int, cluster: int, slots: int):
         chunk = slots * threads * vec
         assert cluster * chunk >= vocab
@@ -83,7 +85,7 @@ def _top_k_mask_kernel(batch: int, vocab: int, dtype: str, *, force_unaligned: b
         def store_slot(word, j, out_of_row, dst, at):
             if aligned:
                 if element(j, 0, 0) < out_of_row:
-                    T.call_extern(
+                    T.call_extern(  # lint: extern-target allow: MUSA csrc/top_k_mask_helper.h
                         "handle",
                         "tileops::store16",
                         T.address_of(dst[at + element(j, 0, 0)]),

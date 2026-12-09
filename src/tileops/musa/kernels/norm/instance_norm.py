@@ -109,15 +109,18 @@ class _InstanceNormTailKernel(MusaNormKernel):
             and x.storage_offset() % _TAIL_VECTOR == 0
         ):
             affine = weight is not None
+            shape = x.shape
+            rows = x.reshape(-1, self.D)
             kernel = _instance_norm_tail(
-                x.shape[0],
+                rows.shape[0],
                 self.D,
                 self.num_groups if affine else 1,
                 self.eps,
                 self.dtype_str,
                 affine,
             )
-            return kernel(x, weight, bias) if affine else kernel(x)
+            y = kernel(rows, weight, bias) if affine else kernel(rows)
+            return y.reshape(shape)
         return super().forward(x, running_mean, running_var, weight, bias)
 
 
@@ -222,5 +225,7 @@ class InstanceNormRunningStatsKernel(MusaNormKernel, BatchNormFwdInferKernel):
     ) -> torch.Tensor:
         if self._vector_infer is not None:
             kernel = _instance_norm_infer_fp16(*self._vector_infer)
-            return kernel(x, weight, bias, running_mean, running_var)
+            batch, channels, spatial, _ = self._vector_infer
+            y = kernel(x.reshape(batch, channels, spatial), weight, bias, running_mean, running_var)
+            return y.reshape(x.shape)
         return super().forward(x, running_mean, running_var, weight, bias)

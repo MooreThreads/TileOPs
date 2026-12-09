@@ -30,24 +30,27 @@ class RoPENeoxPositionIdsKernel(MusaRopeKernel, _RoPENeoxPositionIdsKernel):
 class RoPECosSinKernel(MusaRopeKernel, _RoPECosSinKernel):
     def _dense_threads(self, x, cos, sin, cu_seqlens, offset):
         if (
-            self.inplace
-            or self.interleaved
+            self.call.inplace
+            or self.call.interleaved
             or cu_seqlens is not None
             or not isinstance(offset, int)
             or self.dtype != torch.bfloat16
-            or self.cos_dtype != torch.float32
-            or self.sin_dtype != torch.float32
+            or self.call.cos_dtype != torch.float32
+            or self.call.sin_dtype != torch.float32
             or self.config != self.default_config
             or self.build_target.arch != 31
             or not x.is_contiguous()
         ):
             return 0
 
-        partial = self.head_dim > 2 * self.rotary_half
+        partial = self.call.head_dim > 2 * self.call.rotary_half
         vector = PARTIAL_ROPE_VECTOR if partial else DENSE_ROPE_VECTOR
-        if self.rotary_half % vector or self.head_dim % vector:
+        if self.call.rotary_half % vector or self.call.head_dim % vector:
             return 0
-        if not partial and self.rotary_half % (VECTOR_ACCESS_BYTES // self.dtype.itemsize) == 0:
+        if (
+            not partial
+            and self.call.rotary_half % (VECTOR_ACCESS_BYTES // self.dtype.itemsize) == 0
+        ):
             return 0
 
         batches, tokens = x.shape[:2]
@@ -61,17 +64,17 @@ class RoPECosSinKernel(MusaRopeKernel, _RoPECosSinKernel):
         ):
             return 0
 
-        slots = self.rotary_half // vector
+        slots = self.call.rotary_half // vector
         if partial:
             threads = 2 * WARP_LANES
-            units = self.heads * slots
+            units = self.call.heads * slots
             if not 0 < units <= threads:
                 return 0
             rows = threads // units
             blocks = -(-tokens // rows) * batches
             return threads if blocks >= 2 * self.build_target.sm_count else 0
 
-        units = ((self.heads + 1) // 2) * slots
+        units = ((self.call.heads + 1) // 2) * slots
         if (
             batches * tokens < 2 * self.build_target.sm_count
             or not WARP_LANES <= units <= 8 * WARP_LANES
@@ -80,9 +83,11 @@ class RoPECosSinKernel(MusaRopeKernel, _RoPECosSinKernel):
         return -(-units // WARP_LANES) * WARP_LANES
 
     def _compile_dense_rows(self, cfg, threads):
-        if self.head_dim > 2 * self.rotary_half:
-            return dense_partial_rows(self.heads, self.head_dim, self.rotary_half, threads)
-        return dense_rope_rows(self.heads, self.rotary_half, threads)
+        if self.call.head_dim > 2 * self.call.rotary_half:
+            return dense_partial_rows(
+                self.call.heads, self.call.head_dim, self.call.rotary_half, threads
+            )
+        return dense_rope_rows(self.call.heads, self.call.rotary_half, threads)
 
     def forward(self, x, cos, sin, cu_seqlens, seqlen_offsets):
         threads = self._dense_threads(x, cos, sin, cu_seqlens, seqlen_offsets)
@@ -93,19 +98,19 @@ class RoPECosSinKernel(MusaRopeKernel, _RoPECosSinKernel):
         return launch(x, cos[seqlen_offsets:end], sin[seqlen_offsets:end])
 
     def _compile(self, cfg: dict, vec: int, unit_columns: bool, wide: bool, contiguous: bool):
-        if self.seqlens_dtype is None or self.offset_dtype is None:
+        if self.call.seqlens_dtype is None or self.call.offset_dtype is None:
             return super()._compile(cfg, vec, unit_columns, wide, contiguous)
         builder = _rope_cos_sin_kernel(
-            self.heads,
-            self.head_dim,
-            self.rotary_half,
-            self.interleaved,
-            self.inplace,
+            self.call.heads,
+            self.call.head_dim,
+            self.call.rotary_half,
+            self.call.interleaved,
+            self.call.inplace,
             self.dtype_str,
-            self.dtype_to_str(self.cos_dtype),
-            self.dtype_to_str(self.sin_dtype),
-            self.dtype_to_str(self.seqlens_dtype),
-            self.dtype_to_str(self.offset_dtype),
+            self.dtype_to_str(self.call.cos_dtype),
+            self.dtype_to_str(self.call.sin_dtype),
+            self.dtype_to_str(self.call.seqlens_dtype),
+            self.dtype_to_str(self.call.offset_dtype),
             vec,
             unit_columns,
             contiguous,

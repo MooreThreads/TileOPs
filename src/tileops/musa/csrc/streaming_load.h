@@ -26,6 +26,16 @@ __device__ __forceinline__ void load16_evict_last(void* dst, const void* src) {
   __builtin_memcpy(dst, src, 16);
 }
 
+// Match the shared helper: a false predicate zeroes dst without reading src.
+__device__ __forceinline__ void load16_evict_last_if(void* dst, const void* src,
+                                                   bool pred) {
+  if (pred) {
+    __builtin_memcpy(dst, src, 16);
+  } else {
+    __builtin_memset(dst, 0, 16);
+  }
+}
+
 __device__ __forceinline__ void cp_async16_evict_last(void* dst,
                                                       const void* src) {
   __builtin_memcpy(dst, src, 16);

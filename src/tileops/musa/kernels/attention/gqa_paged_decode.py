@@ -5,8 +5,8 @@ import functools
 import tilelang
 import tilelang.language as T
 
-from tileops._kernels.attention.gqa.paged import _softmax_scale
 from tileops._kernels.attention.mha.decode_paged import _make_tile_steps, _tail_block_n
+from tileops._kernels.constants import LOG2E
 
 
 @functools.lru_cache(maxsize=32)
@@ -20,8 +20,6 @@ def gqa_decode_no_split_paged_kernel(
     page_size,
     max_pages_per_req,
     is_causal,
-    sm_scale,
-    softcap,
     dtype,
     shared_probabilities=False,
 ):
@@ -50,8 +48,6 @@ def gqa_decode_no_split_paged_kernel(
             group,
             seqlen_q,
             is_causal,
-            sm_scale,
-            softcap,
         )
 
         @T.prim_func
@@ -129,15 +125,13 @@ def _gqa_decode_split_paged_kernel(
     page_size,
     max_pages_per_req,
     is_causal,
-    sm_scale,
-    softcap,
     dtype,
     shared_probabilities=False,
 ):
     accum_dtype = "float"
     group = heads // heads_kv
     rows = seqlen_q * group
-    _, softmax_scale, _ = _softmax_scale(dim, sm_scale, softcap)
+    softmax_scale = dim**-0.5 * LOG2E
 
     @tilelang.jit(
         out_idx=[-1],
@@ -165,8 +159,6 @@ def _gqa_decode_split_paged_kernel(
             group,
             seqlen_q,
             is_causal,
-            sm_scale,
-            softcap,
         )
 
         @T.macro

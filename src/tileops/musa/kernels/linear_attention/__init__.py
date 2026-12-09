@@ -63,23 +63,6 @@ class DeltaNetDenseDecodeFwdKernel(_DeltaNetDenseDecodeFwdKernel):
     supported_archs = [31, 32]
     general = False
 
-    def __init__(
-        self, batch, heads, dim, scale, dtype, l2norm, has_initial_state, *, device_index=None
-    ):
-        Kernel.__init__(self, device_index=device_index)
-        self.batch = batch
-        self.heads = heads
-        self.dim = dim
-        self.scale = scale
-        self.dtype = dtype
-        self.l2norm = l2norm
-        self.has_initial_state = has_initial_state
-        self.init_config()
-        self.program(self._compile)
-        device = torch.device("musa", device_index)
-        self._unread_gate = torch.empty(1, dtype=dtype, device=device)
-        self._unread = torch.empty(1, dtype=torch.float32, device=device)
-
     def _compile(self, cfg):
         if not 0 < self.dim <= 128 or self.dim % 32:
             return super()._compile(cfg)
@@ -187,27 +170,6 @@ class GLADenseDecodeFwdKernel(_GLADenseDecodeFwdKernel):
     devices = frozenset({"musa"})
     supported_archs = [31, 32]
     general = False
-
-    def __init__(
-        self, batch, heads, dim_k, dim_v, scale, dtype, has_initial_state=False, device_index=None
-    ):
-        Kernel.__init__(self, device_index=device_index)
-        if dim_k not in (64, 128) or dim_v not in (64, 128):
-            raise ValueError("GLA dense decode requires K and V dimensions of 64 or 128")
-        if dtype not in (torch.float16, torch.bfloat16):
-            raise ValueError("GLA dense decode requires float16 or bfloat16 activations")
-        self.batch = batch
-        self.heads = heads
-        self.dim_k = dim_k
-        self.dim_v = dim_v
-        self.scale = scale
-        self.dtype = dtype
-        self.has_initial_state = has_initial_state
-        self.init_config()
-        self.program(self._compile)
-        device = torch.device("musa", device_index)
-        self._unread_gate = torch.empty(1, dtype=dtype, device=device)
-        self._unread_state = torch.empty(1, dtype=torch.float32, device=device)
 
     def _compile(self, cfg):
         return gla_dense_decode(

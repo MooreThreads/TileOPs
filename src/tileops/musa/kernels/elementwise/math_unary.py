@@ -290,7 +290,7 @@ class RoundDecimalsFwdKernel(MusaKernel, UnaryKernel, RoundFwdInterface):
             self.scale = math.inf
         if self.scale > 3.4028234663852886e38:
             self.scale = math.inf
-        super().__init__(N_total, dtype, config)
+        super().__init__(N_total, dtype)
 
     def _op_func_name(self):
         return f"{super()._op_func_name()}|decimals={self.decimals}"

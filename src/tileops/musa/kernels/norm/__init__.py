@@ -4,7 +4,6 @@ from dataclasses import replace
 import torch
 
 from tileops._kernels.constants import WARP_LANES
-from tileops._kernels.norm.batch_norm import _BatchNormKernel
 from tileops._kernels.norm.batch_norm_bwd import BatchNormBwdSplitKernel as _BatchNormBwdSplitKernel
 from tileops._kernels.norm.batch_norm_bwd import BatchNormBwdWideKernel as _BatchNormBwdWideKernel
 from tileops._kernels.norm.batch_norm_infer import (
@@ -174,14 +173,14 @@ class RMSNormStreamingKernel(MusaNormKernel, _RMSNormStreamingKernel):
     def _compile(self, cfg: dict, m: int, has_weight: bool, device_index: int):
         ctas = min(m, self.CTAS_PER_SM * self.build_target.sm_count)
         self.kernel = _rms_norm_streaming_kernel(
-            m, self.n, self.eps, self.dtype_str, has_weight, ctas
+            m, self.N, self.eps, self.dtype_str, has_weight, ctas
         )
         return self.kernel(**cfg)
 
     def forward(self, x, weight):
-        rows = x.reshape(-1, self.n)
+        rows = x.reshape(-1, self.N)
         has_weight = weight is not None
-        weight = weight.reshape(self.n) if has_weight else rows.new_empty(1)
+        weight = weight.reshape(self.N) if has_weight else rows.new_empty(1)
         # A row at a time: the launch is one row block and never reaches the int32
         # flattening limit a whole-tensor launch does.
         program = self.program(self._compile, rows.shape[0], has_weight, x.device.index)
@@ -284,7 +283,7 @@ class BatchNormFwdTrainKernel(_MusaBatchNormJIT, _BatchNormFwdTrainKernel):
 
     @classmethod
     def refusal(cls, call):
-        if _BatchNormKernel._holder(call, 1) == "split":
+        if super()._holder(call) == "split":
             return "a channel of this call is cut across blocks, not streamed by one"
         return super().refusal(call)
 
@@ -296,11 +295,10 @@ class BatchNormFwdTrainKernel(_MusaBatchNormJIT, _BatchNormFwdTrainKernel):
         dtype,
         eps,
         momentum,
-        config=None,
         presence=(True, True, True),
         device_index=None,
     ):
-        super().__init__(N, C, S, dtype, eps, momentum, config, presence, device_index)
+        super().__init__(N, C, S, dtype, eps, momentum, presence, device_index)
         self.held = None
         if all(presence):
             if S == 1 and 8 <= N <= 64 and C % 8 == 0 and dtype == torch.float16:
@@ -391,7 +389,6 @@ class FusedQKNormRoPEKernel(MusaNormKernel, _FusedQKNormRoPEKernel):
             eps,
             dtype,
             cache_dtype,
-            config,
             device_index,
             zero_centered=zero_centered,
             mrope_ends=mrope_ends,

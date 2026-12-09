@@ -11,7 +11,9 @@ import tilelang
 import tilelang.language as T
 import torch
 
+from tileops._kernels.build_target import target_cache
 from tileops._kernels.gemm.bmm import BMMFP8Kernel, BMMFP8TransposeKernel, BMMKernel
+from tileops._kernels.gemm.call_spec import BMMCall, BMMFP8TransposeCall
 from tileops.musa.kernels.gemm.bmm_large import musa_bmm_large_kernel
 from tileops.musa.kernels.gemm.bmm_small import musa_bmm_ring_kernel
 
@@ -23,6 +25,21 @@ __all__ = [
     "musa_bmm_fp8_transpose_kernel",
     "musa_bmm_kernel",
 ]
+
+
+@target_cache(maxsize=32)
+def _empty_contraction(batch, m, n, dtype):
+    """Write an empty reduction's additive identity without reading operands."""
+
+    @T.prim_func
+    def main(out: T.Tensor((batch, m, n), dtype)):
+        with T.Kernel(T.ceildiv(batch * m * n, 256), threads=128) as block:
+            for i in T.Parallel(256):
+                index = block * 256 + i
+                if index < batch * m * n:
+                    out[index // (m * n), index // n % m, index % n] = T.cast(0, dtype)
+
+    return tilelang.compile(main, target="musa", out_idx=[])
 
 
 def musa_bmm_kernel(batch: int, m: int, n: int, k: int, dtype: str = "float16") -> Callable:
@@ -364,17 +381,9 @@ class MusaBMMKernel(BMMKernel):
     supported_archs = [31, 32]
     general = False
 
-    def __init__(
-        self,
-        batch: int,
-        m: int,
-        n: int,
-        k: int,
-        dtype,
-        config: dict | None = None,
-        device_index: int | None = None,
-    ) -> None:
-        super().__init__(batch, m, n, k, dtype, config, device_index)
+    def __init__(self, call: BMMCall) -> None:
+        super().__init__(call)
+        batch, m, n, k, dtype = call.batch, call.m, call.n, call.k, call.dtype
         factory, self._packed_config = self._schedule()
         self.kernel = replace(factory(batch, m, n, k, self.dtype_str), out_idx=[])
         target = self.build_target
@@ -464,6 +473,10 @@ class MusaBMMKernel(BMMKernel):
             if out.is_contiguous()
             else torch.empty_like(out, memory_format=torch.contiguous_format)
         )
+        if self.k == 0:
+            if packed.numel():
+                _empty_contraction(self.batch, self.m, self.n, self.dtype_str)(packed)
+            return out if packed is out else out.copy_(packed)
         a = a.contiguous()
         compile_packed = self._compile_packed
         if (
@@ -589,6 +602,14 @@ class MusaBMMFP8Kernel(BMMFP8Kernel):
     def request_tune(self) -> None:
         return None
 
+    def forward(self, a, b, scale_a, scale_b):
+        if self.k == 0:
+            out = torch.empty((self.batch, self.m, self.n), device=a.device, dtype=self.out_dtype)
+            if out.numel():
+                _empty_contraction(self.batch, self.m, self.n, self.out_dtype_str)(out)
+            return out
+        return super().forward(a, b, scale_a, scale_b)
+
 
 def musa_bmm_fp8_transpose_kernel(batch: int, rows: int, cols: int, dtype: str) -> Callable:
     """Swap the last two axes of a contiguous FP8 tensor, staged through shared memory."""
@@ -631,17 +652,11 @@ class MusaBMMFP8TransposeKernel(BMMFP8TransposeKernel):
     devices = frozenset({"musa"})
     supported_archs = [31, 32]
 
-    def __init__(
-        self,
-        batch: int,
-        rows: int,
-        cols: int,
-        dtype,
-        config: dict | None = None,
-        device_index: int | None = None,
-    ) -> None:
-        super().__init__(batch, rows, cols, dtype, config, device_index=device_index)
-        self.kernel = musa_bmm_fp8_transpose_kernel(batch, rows, cols, self.dtype_str)
+    def __init__(self, call: BMMFP8TransposeCall) -> None:
+        super().__init__(call)
+        self.kernel = musa_bmm_fp8_transpose_kernel(
+            call.batch, call.rows, call.cols, self.dtype_str
+        )
 
     def request_tune(self) -> None:
         return None

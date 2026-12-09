@@ -67,32 +67,11 @@ def _query_rope(heads, head_size, half, rows, position_dtype, threads, vector):
 
 
 class QueryOnlyRoPENeoxKernel(MusaRopeKernel, RoPENeoxPositionIdsKernel):
-    def __init__(
-        self,
-        query_heads,
-        key_heads,
-        head_size,
-        rotary_dim,
-        max_position,
-        dtype,
-        config=None,
-        *,
-        position_dtype=torch.int64,
-        offset_dtype=None,
-        **device_terms,
-    ):
-        super().__init__(
-            query_heads,
-            key_heads,
-            head_size,
-            rotary_dim,
-            max_position,
-            dtype,
-            config,
-            position_dtype=position_dtype,
-            offset_dtype=offset_dtype,
-            **device_terms,
-        )
+    def __init__(self, call):
+        super().__init__(call)
+        query_heads, key_heads, head_size = call.query_heads, call.key_heads, call.head_size
+        rotary_dim, max_position, dtype = call.rotary_dim, call.max_position, call.dtype
+        position_dtype, offset_dtype = call.position_dtype, call.offset_dtype
         half = rotary_dim // 2
         units = query_heads * (half // _PAIR_VECTOR)
         self._paired_parts = units // _PAIR_THREADS

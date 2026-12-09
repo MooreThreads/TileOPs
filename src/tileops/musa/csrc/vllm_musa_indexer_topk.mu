@@ -317,8 +317,8 @@ __global__ void sparse_indexer_topk_radix_kernel(
 
 void vllm_musa_indexer_topk(const at::Tensor& logits, const at::Tensor& lengths,
                             at::Tensor output, int64_t topk) {
-  const at::musa::OptionalMUSAGuard guard(logits.device());
-  const musaStream_t stream = at::musa::getCurrentMUSAStream();
+  const c10::musa::OptionalMUSAGuard guard(logits.device());
+  const musaStream_t stream = c10::musa::getCurrentMUSAStream();
   const int index_type = lengths.scalar_type() == at::kInt ? kIndexInt32 : kIndexInt64;
   sparse_indexer_topk_radix_kernel<int32_t><<<logits.size(0), kRadixThreads, 0, stream>>>(
       logits.const_data_ptr<float>(), logits.stride(0), logits.stride(1), logits.size(1),

@@ -122,11 +122,13 @@ class SharedExpertMLPKernel(_UpstreamSharedExpertMLPKernel):
         return gate_up, down, None, False
 
     def _silu_mul(self, cfg: dict):
+        block_m = self._DEFAULT_TILE["block_m"] if cfg["block_m"] is None else cfg["block_m"]
+        block_n = self._DEFAULT_TILE["block_n"] if cfg["block_n"] is None else cfg["block_n"]
         if (
             self.dtype == torch.bfloat16
             and cfg == self.default_config
-            and self.num_tokens % cfg["block_m"] == 0
-            and self.ffn_size % cfg["block_n"] == 0
+            and self.num_tokens % block_m == 0
+            and self.ffn_size % block_n == 0
         ):
             facts = device_facts_of(torch.device("musa", self.device_index))
             block = _REGISTER_THREADS * _REGISTER_WIDTH
@@ -139,4 +141,4 @@ class SharedExpertMLPKernel(_UpstreamSharedExpertMLPKernel):
         builder = _silu_mul_fused_kernel(self.num_tokens, self.ffn_size, self.dtype_str)
         return replace(
             builder, target="musa", compile_flags=["-O3", "-DNDEBUG", "-DENABLE_BF16"]
-        ).compile(cfg["block_m"], cfg["block_n"], cfg["threads"])
+        ).compile(block_m, block_n, cfg["threads"])

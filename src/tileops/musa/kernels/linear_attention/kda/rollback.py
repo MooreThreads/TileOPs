@@ -157,6 +157,7 @@ class MusaKDARollbackFwdKernel(Kernel, KDAFwdInterface):
     devices = frozenset({"musa"})
     supported_archs = [31, 32]
     general = False
+    preferred_over = frozenset({"kda_recurrent_decode_musa"})
 
     @classmethod
     def refusal(cls, call):

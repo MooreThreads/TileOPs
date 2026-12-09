@@ -4,11 +4,13 @@ from dataclasses import replace
 import tilelang
 import tilelang.language as T
 
+from tileops._kernels.constants import VECTOR_ACCESS_BYTES
 from tileops._kernels.kernel_base import CompiledProgram
 from tileops._kernels.moe.permute_contiguous import (
     MoEPrePermuteContiguousKernel as _MoEPrePermuteContiguousKernel,
 )
 from tileops._kernels.moe.permute_contiguous import (
+    _copy_dtype,
     _make_aligned_gather,
     _make_aligned_per_row_scan,
     _make_parallel_tight_scan,
@@ -56,6 +58,9 @@ class MoEPrePermuteContiguousKernel(_MoEPrePermuteContiguousKernel):
     general = False
 
     def _compile(self, cfg):
+        dtype = _copy_dtype(self.dtype)
+        vector = VECTOR_ACCESS_BYTES // self.dtype.itemsize
+        scale_dtype = _copy_dtype(self.scale_dtype) if self.scale_groups else ""
         if self.layout_key != "tight_physical_psum":
             scan = _make_aligned_per_row_scan(
                 self.num_tokens,
@@ -64,13 +69,18 @@ class MoEPrePermuteContiguousKernel(_MoEPrePermuteContiguousKernel):
                 self.top_k,
                 self.alignment,
                 self.capacity,
+                self.has_weights,
             )
-            gather_args = (self.num_tokens, self.capacity, self.hidden_size, self.dtype_str)
-            if 0 < self.hidden_size <= 128 and self.capacity > 0:
+            gather_args = (self.num_tokens, self.capacity, self.hidden_size, dtype)
+            if not self.scale_groups and 0 < self.hidden_size <= 128 and self.capacity > 0:
                 gather = make_narrow_gather(*gather_args, True)
             else:
                 builder = _make_aligned_gather(
-                    *gather_args, rows_per_block=cfg["gather_rows_per_block"]
+                    *gather_args,
+                    vector,
+                    self.scale_groups,
+                    scale_dtype,
+                    rows_per_block=cfg["gather_rows_per_block"],
                 )
                 gather = _compile_musa(builder, bf16=True)
             return _compile_musa(scan, cfg["threads"]), gather, None
@@ -78,7 +88,15 @@ class MoEPrePermuteContiguousKernel(_MoEPrePermuteContiguousKernel):
         splits = min(self.top_k, -(-self.build_target.sm_count // self.num_tokens))
         gather = _compile_musa(
             _make_token_gather(
-                self.num_tokens, self.top_k, self.hidden_size, self.dtype_str, splits
+                self.num_tokens,
+                self.top_k,
+                self.hidden_size,
+                dtype,
+                vector,
+                splits,
+                self.scale_groups,
+                scale_dtype,
+                self.has_weights,
             ),
             bf16=True,
         )

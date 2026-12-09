@@ -138,8 +138,8 @@ class MusaINT8DequantPerChannelFwdKernel(INT8DequantPerChannelFwdKernel):
     def _uses_narrow_rows(self):
         return (
             self.dtype == torch.bfloat16
-            and self.m * self.k < self._SMALL_N
-            and self.k % (VECTOR_ACCESS_BYTES // self.dtype.itemsize) != 0
+            and self.call.m * self.call.k < (1 << 17)
+            and self.call.k % (VECTOR_ACCESS_BYTES // self.dtype.itemsize) != 0
         )
 
     @property
@@ -152,18 +152,18 @@ class MusaINT8DequantPerChannelFwdKernel(INT8DequantPerChannelFwdKernel):
         if self.dtype == torch.float16:
             return compile_dequant_fp16(self.kernel, cfg["threads"], cfg["steps"])
         if self._uses_narrow_rows() and cfg == self.default_config:
-            kernel = _int8_dequant_per_channel_kernel(self.m, self.k, self.dtype_str, 2)
+            kernel = _int8_dequant_per_channel_kernel(self.call.m, self.call.k, self.dtype_str, 2)
             return kernel(cfg["threads"], cfg["steps"])
         return super()._compile(cfg)
 
     def _compile_bf16_stream(self, cfg):
-        return _musa_dequant_per_channel_bf16_stream.compile(self.m, self.k)
+        return _musa_dequant_per_channel_bf16_stream.compile(self.call.m, self.call.k)
 
     def forward(self, q, scale):
         if (
             self.dtype == torch.bfloat16
             and self.build_target.arch == 31
-            and self.k % _CHANNEL_BF16_TILE == 0
+            and self.call.k % _CHANNEL_BF16_TILE == 0
             and q.numel() * (q.element_size() + self.dtype.itemsize) >= _CHANNEL_BF16_STREAM_BYTES
             and q.data_ptr() % _CHANNEL_BF16_VECTOR == 0
             and not self._tune_requested
@@ -234,8 +234,10 @@ class MusaINT8DequantPerTensorFwdKernel(INT8DequantPerTensorFwdKernel):
             return 128, 2, True, vec
         return None
 
-    def __init__(self, n, out_dtype, config=None, device_index=None):
-        Kernel.__init__(self, device_index=device_index)
+    def __init__(self, call, config=None):
+        Kernel.__init__(self, device_index=call.device_index)
+        self.call = call
+        n, out_dtype, device_index = call.m * call.k, call.out_dtype, call.device_index
         self.n = n
         self.dtype = out_dtype
         vec = VECTOR_ACCESS_BYTES // out_dtype.itemsize
@@ -388,8 +390,10 @@ class MusaINT8DequantPerBlockFwdKernel(INT8DequantPerBlockFwdKernel):
     supported_archs = [31, 32]
     general = False
 
-    def __init__(self, m, k, out_dtype, config=None, device_index=None):
-        Kernel.__init__(self, device_index=device_index)
+    def __init__(self, call, config=None):
+        Kernel.__init__(self, device_index=call.device_index)
+        self.call = call
+        m, k, out_dtype = call.m, call.k, call.out_dtype
         self.m = m
         self.k = k
         self.dtype = out_dtype

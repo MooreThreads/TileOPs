@@ -33,6 +33,7 @@ class MusaTopKSelectKernel(MusaSparseKernel, TopKSelectKernel):
                 self.kv_group,
                 self.topk,
                 self.fill_value,
+                self.offset_tensor,
                 self.dtype_str,
                 self.out_dtype_str,
             )
@@ -188,7 +189,7 @@ class MusaNSATopKKernel(MusaSparseKernel, NSATopKVarlenKernel):
     """Compressed-block scoring and selection with MUSA-inferred shared layouts."""
 
     def _compile(self, cfg, arch):
-        if not self._tiled:
+        if not self._tiles(self.group):
             from tileops.musa.kernels.attention.nsa_topk_varlen import _compile_nsa_topk_pool
 
             return _compile_nsa_topk_pool(
@@ -203,7 +204,7 @@ class MusaNSATopKKernel(MusaSparseKernel, NSATopKVarlenKernel):
                 self.selected_block_num,
                 self.bs,
                 self.dtype_str,
-                self.accum_dtype_str,
+                "float32",
             )
         from tileops.musa.kernels.attention.nsa_topk_varlen import _nsa_topk_varlen_kernel
 
@@ -220,6 +221,6 @@ class MusaNSATopKKernel(MusaSparseKernel, NSATopKVarlenKernel):
             self.bs,
             self._TILE_ROWS,
             self.dtype_str,
-            self.accum_dtype_str,
+            "float32",
             infer_shared_layout=True,
         )

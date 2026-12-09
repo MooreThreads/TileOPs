@@ -16,6 +16,9 @@ from tileops._kernels.attention.paged_cache_gather import (
 from tileops._kernels.attention.paged_cache_write import (
     PagedKVCacheWriteKernel as _PagedKVCacheWriteKernel,
 )
+from tileops.musa.kernels.attention.fp8_lightning_index_query import (
+    MusaFP8LightningIndexQueryKernel,
+)
 from tileops.musa.kernels.attention.gated_pool_compress import MusaGatedPoolCompressKernel
 from tileops.musa.kernels.attention.gqa_decode import MusaGQADecodeKernel
 from tileops.musa.kernels.attention.gqa_paged import MusaGQAPagedDecodeKernel
@@ -160,6 +163,7 @@ class PagedKVCacheWriteKernel(MusaAttentionKernel, _PagedKVCacheWriteKernel):
 
 
 REGISTRY = {
+    "FP8LightningIndexQueryFwdOp": {"fp8_lightning_index_query": MusaFP8LightningIndexQueryKernel},
     "GatedPoolCompressFwdOp": {"gated_pool_compress": MusaGatedPoolCompressKernel},
     "DSAPagedFwdOp": {"dsa_paged_mma_kernel": MusaDSAPagedKernel},
     "FP8LightningIndexerFwdOp": {"fp8_lightning_indexer_kernel": MusaFP8LightningIndexerKernel},

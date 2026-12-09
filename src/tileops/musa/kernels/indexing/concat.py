@@ -100,7 +100,7 @@ class MusaConcatKernel(ConcatKernel):
         props = torch.musa.get_device_properties(self._build_device)
         per_mp = props.max_threads_per_multi_processor // _PAIR_THREADS
         resident = SM_RESIDENT_BLOCKS.get(self.build_target.arch, per_mp)
-        return self.sm_count * min(per_mp, resident)
+        return self.build_target.sm_count * min(per_mp, resident)
 
     def forward(self, tensors: list[torch.Tensor]) -> torch.Tensor:
         if self.vec * self.dtype.itemsize != VECTOR_ACCESS_BYTES or any(
@@ -131,7 +131,7 @@ class MusaConcatKernel(ConcatKernel):
         tile = _LINEAR_THREADS * _LINEAR_VECTORS
         linear = (
             rows == 1
-            and total // tile >= self.sm_count
+            and total // tile >= self.build_target.sm_count
             and all(width % tile == 0 for width in widths)
         )
         if not (paired or linear):

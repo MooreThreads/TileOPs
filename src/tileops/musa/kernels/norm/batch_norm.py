@@ -189,6 +189,7 @@ class BatchNormBwdKernel(MusaNormKernel, Kernel, BatchNormBwdInterface):
     ) -> None:
         super().__init__(device_index=device_index)
         self.C = C
+        self._unit_weight: torch.Tensor | None = None
         self.dtype = dtype
         self.kernel = _batch_norm_bwd_kernel(N, C, S, self.dtype_str)
         panels = -(-(S // FP32_VECTOR) // THREADS)
@@ -218,11 +219,16 @@ class BatchNormBwdKernel(MusaNormKernel, Kernel, BatchNormBwdInterface):
         self,
         grad_out: torch.Tensor,
         x: torch.Tensor,
-        weight: torch.Tensor,
+        weight: torch.Tensor | None,
         mean: torch.Tensor,
         rstd: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         self._require_devices(grad_out=grad_out, x=x, weight=weight, mean=mean, rstd=rstd)
+        if weight is None:
+            if self._unit_weight is None:
+                self._unit_weight = torch.ones(self.C, dtype=torch.float32, device=x.device)
+            weight = self._unit_weight
+        ncs = (x.shape[0], self.C, -1)
         grad_weight = torch.empty(self.C, device=x.device, dtype=torch.float32)
         grad_bias = torch.empty_like(grad_weight)
         vector = (
@@ -231,8 +237,10 @@ class BatchNormBwdKernel(MusaNormKernel, Kernel, BatchNormBwdInterface):
             and (x.data_ptr() | grad_out.data_ptr()) % VECTOR_ACCESS_BYTES == 0
         )
         program = self.program(self._compile, vector)
-        grad_x = program(grad_out, x, weight, mean, rstd, grad_weight, grad_bias)
-        return grad_x, grad_weight, grad_bias
+        grad_x = program(
+            grad_out.view(ncs), x.view(ncs), weight, mean, rstd, grad_weight, grad_bias
+        )
+        return grad_x.view(x.shape), grad_weight, grad_bias
 
     def _compile(self, cfg: dict, vector: bool = False):
         kernel = self.vector_kernel if vector else self.kernel

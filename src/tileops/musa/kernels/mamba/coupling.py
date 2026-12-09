@@ -227,17 +227,10 @@ class MusaSSDChunkCouplingKernel(SSDChunkCouplingKernel):
     supported_archs = [31, 32]
     general = False
 
-    def __init__(
-        self,
-        batch: int,
-        num_chunks: int,
-        n_groups: int,
-        chunk_len: int,
-        d_state: int,
-        dtype: torch.dtype,
-        config: dict | None = None,
-    ) -> None:
-        super().__init__(batch, num_chunks, n_groups, chunk_len, d_state, dtype, config)
+    def __init__(self, call):
+        super().__init__(call)
+        batch, num_chunks = call.batch, call.seq_len // call.chunk_len
+        n_groups, chunk_len, d_state = call.n_groups, call.chunk_len, call.d_state
         self.kernel = musa_chunk_coupling_kernel(
             batch, num_chunks, n_groups, chunk_len, d_state, self.dtype_str
         )

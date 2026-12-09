@@ -326,6 +326,9 @@ def _layer_norm_prefill_kernel(rows, cols, eps, dtype):
 
 
 class LayerNormKernel(MusaNormKernel, _LayerNormKernel):
+    # This implementation also owns the fragment rows served by CUDA held kernels.
+    _held = None
+
     @classmethod
     def refusal(cls, call):
         """The MUSA program covers fragment rows as well as shared-memory rows."""

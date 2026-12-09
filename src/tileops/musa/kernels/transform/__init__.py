@@ -37,8 +37,9 @@ class MusaHadamardMultiPassKernel(HadamardMultiPassKernel):
     supported_archs = [31, 32]
     general = False
 
-    def __init__(self, n, base_order, dtype, config=None, device_index=None):
-        super().__init__(n, base_order, dtype, config=config, device_index=device_index)
+    def __init__(self, call):
+        super().__init__(call)
+        n, base_order = call.n, call.base_order
         chunk = min(n // base_order, 8192)
         last_chunk = base_order == 1 and chunk == n
         out_dtype = self.dtype_str if last_chunk else "float32"

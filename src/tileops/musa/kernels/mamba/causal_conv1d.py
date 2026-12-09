@@ -5,7 +5,7 @@ from dataclasses import replace
 import torch
 
 from tileops._kernels.kernel_base import Kernel
-from tileops._kernels.mamba.call_spec import CausalConv1dUpdateCall
+from tileops._kernels.mamba.call_spec import CausalConv1dCall, CausalConv1dUpdateCall
 from tileops._kernels.mamba.causal_conv1d import (
     CausalConv1dKernel,
     CausalConv1dUpdateKernel,
@@ -37,38 +37,12 @@ class MusaCausalConv1dKernel(CausalConv1dKernel):
     devices = frozenset({"musa"})
     supported_archs = [31, 32]
 
-    def __init__(
-        self,
-        dim,
-        width,
-        dtype,
-        has_bias,
-        has_init,
-        silu,
-        config=None,
-        device_index=None,
-        *,
-        pooled=False,
-        dilation,
-        state_len,
-        weight_dtype,
-        x_stride,
-    ):
-        super().__init__(
-            dim,
-            width,
-            dtype,
-            has_bias,
-            has_init,
-            silu,
-            config,
-            device_index,
-            pooled=pooled,
-            dilation=dilation,
-            state_len=state_len,
-            weight_dtype=weight_dtype,
-            x_stride=x_stride,
-        )
+    def __init__(self, call: CausalConv1dCall) -> None:
+        super().__init__(call)
+        dim, width, dtype = call.dim, call.width, call.dtype
+        has_bias, has_init, silu = call.has_bias, call.has_init, call.silu
+        pooled, dilation, state_len = call.pooled, call.dilation, call.state_len
+        weight_dtype, x_stride = call.weight_dtype, call.x_stride
         self.kernel = replace(
             self.kernel,
             target="musa",
@@ -115,8 +89,8 @@ class MusaCausalConv1dKernel(CausalConv1dKernel):
             silu,
         )
 
-    def _compile(self, cfg: dict, resident: int):
-        return super()._compile(cfg, 0)
+    def _compile(self, cfg: dict):
+        return self.kernel(**cfg, resident=0)
 
     def _compile_direct(self, cfg):
         return (
@@ -191,31 +165,24 @@ class MusaCausalConv1dUpdateKernel(CausalConv1dUpdateKernel):
             return _state_refusal(call) or Kernel.refusal.__func__(cls, call)
         return super().refusal(call)
 
-    def __init__(
-        self,
-        dim: int,
-        width: int,
-        dilation: int,
-        state_len: int,
-        dtype: torch.dtype,
-        weight_dtype: torch.dtype,
-        has_bias: bool,
-        silu: bool,
-        pooled: bool,
-        varlen: bool,
-        rollback: bool,
-        device_index: int | None = None,
-    ) -> None:
-        self.register_update = not varlen and _register_update(state_len, dtype, rollback)
-        super().__init__(
-            dim, width, dilation, state_len, dtype, weight_dtype, has_bias, silu, pooled,
-            varlen, rollback, device_index,
-        )  # fmt: skip
+    def __init__(self, call: CausalConv1dUpdateCall) -> None:
+        self.register_update = not call.varlen and _register_update(
+            call.state_len, call.dtype, call.rollback
+        )
+        super().__init__(call)
         if self.register_update:
             self.kernel = _causal_conv1d_update_register_kernel(
-                dim, width, self.dtype_str, self.dtype_to_str(weight_dtype), dilation,
-                state_len, has_bias, silu, _vector(dim, dtype), pooled,
-            )  # fmt: skip
+                call.dim,
+                call.width,
+                self.dtype_str,
+                self.dtype_to_str(call.weight_dtype),
+                call.dilation,
+                call.state_len,
+                call.has_bias,
+                call.silu,
+                _vector(call.dim, call.dtype),
+                call.pooled,
+            )
         self.kernel = replace(self.kernel, target="musa", compile_flags=["-O3", "-DENABLE_BF16"])
 
     @property

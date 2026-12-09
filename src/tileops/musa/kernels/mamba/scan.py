@@ -5,7 +5,6 @@ from collections.abc import Callable
 
 import tilelang
 import tilelang.language as T
-import torch
 
 from tileops._kernels.mamba.ssd_chunk_scan import SSDChunkScanFwdKernel
 from tileops.musa.kernels.mamba.scan_fused import musa_fused_chunk_scan
@@ -422,24 +421,13 @@ class MusaSSDChunkScanFwdKernel(SSDChunkScanFwdKernel):
     supported_archs = [31, 32]
     general = False
 
-    def __init__(
-        self,
-        batch: int,
-        num_chunks: int,
-        chunk_len: int,
-        n_heads: int,
-        d_head: int,
-        d_state: int,
-        n_groups: int,
-        dtype: torch.dtype,
-        config: dict | None = None,
-    ) -> None:
-        self._fused_aligned = config is None and all(
-            extent > 0 and extent % 64 == 0 for extent in (chunk_len, d_head, d_state)
+    def __init__(self, call):
+        self._fused_aligned = all(
+            e > 0 and e % 64 == 0 for e in (call.chunk_len, call.d_head, call.d_state)
         )
-        super().__init__(
-            batch, num_chunks, chunk_len, n_heads, d_head, d_state, n_groups, dtype, config
-        )
+        super().__init__(call)
+        batch, num_chunks, chunk_len = call.batch, call.num_chunks, call.chunk_len
+        n_heads, d_head, d_state, n_groups = call.n_heads, call.d_head, call.d_state, call.n_groups
         if self._use_fused:
             self.kernel = functools.partial(
                 musa_fused_chunk_scan,

@@ -9,6 +9,7 @@ from tileops._ops.gemm import (
     GEMMW4A16FwdOp,
     GroupedGEMMFwdOp,
 )
+from tileops.musa.kernels.elementwise.activations import SiLUAndMulFwdKernel
 from tileops.musa.kernels.gemm.bmm import (
     MusaBMMFP8Kernel,
     MusaBMMFP8TransposeKernel,
@@ -38,7 +39,7 @@ REGISTRY = {
         "gemm_fp8_block_scale": MusaGEMMFP8BlockScaleKernel,
         "gemm_fp8_tensor_scale": MusaGEMMFP8TensorScaleKernel,
     },
-    "GEMMFwdOp": {"gemm_cp_async": Mp31GemmKernel},
+    "GEMMFwdOp": {"gemm_cp_async": Mp31GemmKernel, "silu_and_mul": SiLUAndMulFwdKernel},
     "GEMMINT8W8A8FwdOp": {"gemm_int8_w8a8_simple": MusaGEMMINT8W8A8Kernel},
     "GEMMW4A16FwdOp": {
         "gemm_w4a16_mma": GEMMW4A16Kernel,

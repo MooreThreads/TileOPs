@@ -35,17 +35,10 @@ def packed_max_pool3d_indices(planes: int, depth: int, height: int, width: int, 
                 offset = T.alloc_local((2,), index_dtype)
                 words = T.alloc_local((4,), "int32")
                 for tap_h in T.unroll(2):
-                    if persist:
-                        T.copy(
-                            source[row, tap_h, col * 2 : col * 2 + 4],
-                            taps,
-                            inner_cache_policy="cache_persist",
-                            outer_cache_policy="cache_persist",
-                            chrnt="l1",
-                        )
-                    else:
-                        for tap in T.vectorized(4):
-                            taps[tap] = source[row, tap_h, col * 2 + tap]
+                    # Plain vector loads are supported by both MUSA 5.2 and 5.3;
+                    # the cache-persist intrinsic has a different SDK overload.
+                    for tap in T.vectorized(4):
+                        taps[tap] = source[row, tap_h, col * 2 + tap]
                     for slot in T.unroll(2):
                         for tap_w in T.unroll(2):
                             value = T.cast(taps[slot * 2 + tap_w], "float32")

@@ -205,6 +205,10 @@ def _mix(n, c, streams, splits, rms_eps, pre_eps, sinkhorn_eps, post_mult, repea
 
 
 class MusaHyperConnectionPreKernel(HyperConnectionPreKernel):
+    # Use the MUSA projection/mix pair for short calls too; the inherited decode
+    # program uses CUDA-specific device helpers and compiler flags.
+    _DECODE_TOKENS = 0
+
     devices = frozenset({"musa"})
     supported_archs = [31, 32]
 

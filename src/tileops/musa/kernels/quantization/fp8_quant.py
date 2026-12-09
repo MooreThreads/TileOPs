@@ -80,9 +80,9 @@ class MusaFP8QuantKernel(FP8QuantKernel):
     def _compile(self, cfg: dict, regime: str):
         if self.use_ue8m0:
             return super()._compile(cfg, regime)
-        threads, block_m = launch_shape(cfg, regime, self.group_size, self.dtype.itemsize)
+        threads, block_m = launch_shape(cfg, regime, self.group, self.dtype.itemsize)
         builder = _fp8_quant_kernel(
-            self.group_size, self.dtype_str, threads, self.eps, self.use_ue8m0, self.e8m0
+            self.group, self.dtype_str, threads, self.call.eps, self.use_ue8m0, self.e8m0
         )
         prim = builder.get_tir(block_m)
         reciprocal = float32_constant(1.0 / FP8_E4M3_MAX).value
@@ -108,7 +108,7 @@ class MusaFP8QuantKernel(FP8QuantKernel):
 
     def _compile_vector_rows(self, cfg: dict, threads: int, vector: int):
         return fp8_quant_vector_rows.compile(
-            self.group_size, self.dtype_str, threads, vector, self.eps
+            self.group, self.dtype_str, threads, vector, self.call.eps
         )
 
     def forward(self, input_tensor: torch.Tensor, out_q: torch.Tensor | None):
@@ -116,22 +116,22 @@ class MusaFP8QuantKernel(FP8QuantKernel):
         itemsize = input_tensor.element_size()
         wide_vector = 2 * VECTOR_ACCESS_BYTES // itemsize
         vector = wide_vector if regime == "wide" or itemsize == 4 else wide_vector // 2
-        lanes = self.group_size // vector
+        lanes = self.group // vector
         aligned = input_tensor.data_ptr() % VECTOR_ACCESS_BYTES == 0 and (
             out_q is None or out_q.data_ptr() % vector == 0
         )
         default_config = self.config == LAUNCH_CONFIG
         mp31_float_scales = self.build_target.arch == 31 and not (
-            self.inplace or self.use_ue8m0 or self.e8m0
+            self.call.inplace or self.use_ue8m0 or self.e8m0
         )
-        power_of_two = self.group_size & (self.group_size - 1) == 0
+        power_of_two = self.group & (self.group - 1) == 0
         vector_rows = (
             mp31_float_scales
             and default_config
             and aligned
             and power_of_two
             and 1 <= lanes <= 16
-            and _MIN_FAST_EPS <= self.eps <= _FP32_MAX
+            and _MIN_FAST_EPS <= self.call.eps <= _FP32_MAX
         )
         two_vectors = (
             mp31_float_scales
@@ -139,19 +139,19 @@ class MusaFP8QuantKernel(FP8QuantKernel):
             and self.config["narrow_threads"] == LAUNCH_CONFIG["narrow_threads"]
             and self.config["narrow_vectors"] == LAUNCH_CONFIG["narrow_vectors"]
             and power_of_two
-            and 1 <= self.group_size // wide_vector <= 16
+            and 1 <= self.group // wide_vector <= 16
             and regime == "narrow"
             and aligned
         )
         if not vector_rows and not two_vectors:
             return super().forward(input_tensor, out_q)
-        groups = input_tensor.numel() // self.group_size
+        groups = input_tensor.numel() // self.group
         codes = (
             torch.empty_like(input_tensor, dtype=torch.float8_e4m3fn) if out_q is None else out_q
         )
         scales = torch.empty(
-            (*input_tensor.shape[:-1], self.k // self.group_size),
-            dtype=self.scale_dtype,
+            (*input_tensor.shape[:-1], self.width // self.group),
+            dtype=self.call.scale_dtype,
             device=input_tensor.device,
         )
         program = (
@@ -160,8 +160,8 @@ class MusaFP8QuantKernel(FP8QuantKernel):
             else self.program(self._compile_two_vectors)
         )
         program(
-            input_tensor.view(groups, self.group_size),
+            input_tensor.view(groups, self.group),
             scales.view(groups),
-            codes.view(groups, self.group_size),
+            codes.view(groups, self.group),
         )
         return codes, scales

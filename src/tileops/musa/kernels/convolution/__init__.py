@@ -39,9 +39,9 @@ def _portable_build(builder):
     return build
 
 
-def _conv1d_init(self, call: Conv1dCall, config=None):
+def _conv1d_init(self, call: Conv1dCall):
     self.call = call
-    _Conv1dKernel.__init__(self, call, config)
+    _Conv1dKernel.__init__(self, call)
 
 
 def _kernels(op_cls):
@@ -78,8 +78,8 @@ class Conv1dPointwiseKernel(MusaConvolutionKernel, _Conv1dPointwiseKernel):
     general = False
     preferred_over = frozenset({"conv1d_musa"})
 
-    def __init__(self, call: Conv1dCall, config=None):
-        super().__init__(call, config)
+    def __init__(self, call: Conv1dCall):
+        super().__init__(call)
         self.kernel = musa_conv1d_pointwise_kernel(
             call.n, call.c_in, call.l_in, call.c_out, call.has_bias, self.dtype_str
         )
@@ -121,9 +121,9 @@ def _conv2d_init(self, call: Conv2dCall, config=None):
     self.init_config(config)
 
 
-def _conv2d_1x1_init(self, call: Conv2dCall, config=None):
+def _conv2d_1x1_init(self, call: Conv2dCall):
     self.call = call
-    _Conv2d1x1Kernel.__init__(self, call, config)
+    _Conv2d1x1Kernel.__init__(self, call)
     self.kernel = musa_conv2d_1x1_kernel(
         call.n,
         call.c_in,

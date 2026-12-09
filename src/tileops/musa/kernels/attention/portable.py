@@ -147,6 +147,7 @@ class MusaMHAPagedKernel(MusaSparseKernel, MHADecodePagedKernel):
         from tileops.musa.kernels.attention.gqa_paged_decode import _gqa_decode_split_paged_kernel
         from tileops.musa.kernels.attention.mha_paged import CHANNEL_LANES, KEY_TILE, THREADS
 
+        self.sm_scale, self.softcap = self.dim**-0.5, 0.0
         self.kernel = _gqa_decode_split_paged_kernel(*self._builder_args, shared_probabilities=True)
         head_ctas = self.batch * self.heads
         mp_count = self.build_target.sm_count
@@ -429,10 +430,15 @@ class MusaMHAPagedKernel(MusaSparseKernel, MHADecodePagedKernel):
 
         return supply
 
+    @property
+    def autotune_supply_prog(self):
+        return self._make_supply_prog()
+
 
 class MusaFP8LightningIndexerKernel(MusaSparseKernel, FP8LightningIndexerKernel):
     """Stage native E4M3 operands in shared memory for SQMMA."""
 
+    _MIN_PIPELINED_BLOCK_Q = 2
     _TARGET_CTAS = 120
     _MAX_KEY_SPLITS = 64
 
@@ -508,3 +514,7 @@ class MusaFP8LightningIndexerKernel(MusaSparseKernel, FP8LightningIndexerKernel)
             torch.zeros((self.seq_len,), dtype=torch.int32, device=device),
             torch.full((self.seq_len,), self.seq_len_kv, dtype=torch.int32, device=device),
         )
+
+    @property
+    def autotune_supply_prog(self):
+        return self.supply_prog

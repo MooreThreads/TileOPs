@@ -18,7 +18,7 @@ from tileops._kernels.constants import LOG2E
 @functools.lru_cache(maxsize=32)
 @tilelang.jit(target="musa")
 def _dsa_paged_musa_combine(batch, seq_len, heads, split, sink):
-    return _dsa_paged_combine(batch, seq_len, heads, split, sink)
+    return _dsa_paged_combine(batch, seq_len, heads, split, sink, "bfloat16", False)
 
 
 @functools.lru_cache(maxsize=32)

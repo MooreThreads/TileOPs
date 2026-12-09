@@ -227,7 +227,7 @@ class BatchNormFwdStableSplitKernel(MusaNormKernel, BatchNormFwdTrainSplitKernel
     )
 
     @classmethod
-    def _holder(cls, call, held_tensors):
+    def _holder(cls, call):
         length = call.n * call.spatial
         if (
             call.dtype in (torch.float16, torch.bfloat16)
@@ -247,11 +247,10 @@ class BatchNormFwdStableSplitKernel(MusaNormKernel, BatchNormFwdTrainSplitKernel
         eps,
         momentum,
         splits,
-        config=None,
         presence=(True, True, True),
         device_index=None,
     ):
-        super().__init__(N, C, S, dtype, eps, momentum, splits, config, presence, device_index)
+        super().__init__(N, C, S, dtype, eps, momentum, splits, presence, device_index)
         self.held_plain = None
         if (
             not any(presence)
@@ -289,5 +288,6 @@ class BatchNormFwdStableSplitKernel(MusaNormKernel, BatchNormFwdTrainSplitKernel
 
     def forward(self, x, running_mean, running_var, weight, bias):
         if self.held_plain is not None:
-            return self.program(self._compile_held_plain)(x)
+            y, mean, rstd = self.program(self._compile_held_plain)(x.view(x.shape[0], self.C, -1))
+            return y.view(x.shape), mean, rstd
         return super().forward(x, running_mean, running_var, weight, bias)

@@ -18,20 +18,6 @@ class DeltaNetChunkBwdKernel(_DeltaNetChunkBwdKernel):
     supported_archs = [31, 32]
     general = False
 
-    @classmethod
-    def entry_for(cls, call):
-        arguments = (
-            call.batch,
-            call.heads,
-            call.seq_len,
-            call.chunk_size,
-            call.dim_k,
-            call.dim_v,
-            cls.dtype_to_str(call.dtype),
-        )
-        index = call.device.index if call.device is not None else None
-        return (*arguments, index), lambda: cls(*arguments, device_index=index)
-
     def _programs(self, cfg):
         args = (
             self.batch,

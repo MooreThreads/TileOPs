@@ -162,6 +162,8 @@ class KDAPrefillFwdKernel(Kernel, KDAFwdInterface):
 
     @classmethod
     def refusal(cls, call):
+        if call.rollback:
+            return "prefill keeps one state per sequence; rollback is served by the decode kernel"
         reason = call.chunk_refusal
         if reason is not None:
             return reason
@@ -190,6 +192,7 @@ class KDAPrefillFwdKernel(Kernel, KDAFwdInterface):
         A_log=None,
         dt_bias=None,
         state_indices=None,
+        num_accepted_tokens=None,
     ):
         del cu_seqlens_cpu
         call = self.call

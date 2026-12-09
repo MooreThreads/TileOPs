@@ -8,7 +8,7 @@ from tilelang import language as T
 
 from tileops._kernels.constants import LOG2E
 from tileops._kernels.kernel_base import Kernel
-from tileops._kernels.linear_attention.call_spec import head_count_refusal
+from tileops._kernels.linear_attention.call_spec import GLAChunkCall, head_count_refusal
 from tileops._kernels.linear_attention.gla.call_spec import GLAFwdInterface
 from tileops._kernels.linear_attention.gla.chunk_fwd import GLAChunkFwdKernel
 from tileops.musa.kernels.linear_attention.gla_chunk_fwd_intree import MusaGLAChunkFwdKernel
@@ -151,14 +151,17 @@ class MusaGLAPrefillFwdKernel(Kernel, GLAFwdInterface):
         key = (batch, seq_len)
         if key not in self._chunks:
             self._chunks[key] = _InferenceChunkKernel(
-                batch,
-                seq_len,
-                self.call.heads,
-                self.call.dim_k,
-                self.call.dim_v,
-                self.chunk_rows,
-                self.call.scale,
-                dtype=self.call.dtype,
+                GLAChunkCall(
+                    batch=batch,
+                    seq_len=seq_len,
+                    heads=self.call.heads,
+                    dim_k=self.call.dim_k,
+                    dim_v=self.call.dim_v,
+                    chunk_size=self.chunk_rows,
+                    scale=self.call.scale,
+                    dtype=self.call.dtype,
+                    device=self.call.device,
+                )
             )
         return self._chunks[key]
 

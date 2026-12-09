@@ -381,9 +381,7 @@ def prepare_inputs(call, tensors, *, programs, gate_mode, gate_params=()):
         return prepare(q, k, v, gate, beta, offsets, *gate_params)
     from tileops._kernels.linear_attention.chunk_solve import prefill_blocksolve_A_bthd
 
-    inverse, _ = prefill_blocksolve_A_bthd(
-        solve, k, gate, beta, offsets, CHUNK_SIZE, l2norm=call.l2norm
-    )
+    inverse, _ = prefill_blocksolve_A_bthd(solve, k, gate, beta, offsets, l2norm=call.l2norm)
     return prepare(q, k, v, gate, beta, offsets, inverse)
 
 
