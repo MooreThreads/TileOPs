@@ -24,6 +24,8 @@ upstream: 6b0dc46e3e1c0636630e2d4c755b1edcccd84c8e
 | `src/tileops/backend/_dispatch.py`     | 修改 | 查询指定算子和设备的内置整算子构建器。                                                                      |
 | `src/tileops/backend/_registry.py`     | 修改 | 注册内置整算子构建器时，可指定其服务的设备；将新增表纳入注册事务的快照和恢复。                                                                |
 | `src/tileops/manifest/_workload.py`    | 修改 | MUSA 上的 FP16/BF16 随机输入直接按目标 dtype 采样，不再先生成默认精度再转换。                               |
-| `tests/conftest.py`                    | 修改 | 支持 MUSA MP31 及以上的架构标记；同一用例上的不同架构标记按任一匹配判断。                                   |
+| `tests/conftest.py`                    | 修改 | 支持 MUSA MP31 架构标记；允许内置实现检查同时声明 CUDA 专用，避免将 MUSA 内置后端等同于 CUDA。                                   |
 | `tests/ops/test_compile_boundary.py`   | 修改 | GQA dense with LSE、MLA dense backward、MLA varlen backward 三个用例在 `sm90` 之外增加 `mp31`。             |
 | `tests/ops/test_mla_bwd.py`            | 修改 | 模块架构标记增加 `mp31`，保留原有 `sm90`。                                                                  |
+| `tests/ops/test_concat.py` | 修改 | 为 CUDA 调度与生成代码断言标记 CUDA 专用；保留跨设备的结果正确性测试。 |
+| `tests/test_cuda_only_marks.py` | 修改 | 验证内置后端与 CUDA 限制标记可组合，MUSA 只排除 CUDA 专用检查。 |
