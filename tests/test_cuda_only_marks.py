@@ -20,7 +20,7 @@ from tests.conftest import (
     pytest_runtest_makereport,
     pytest_sessionfinish,
 )
-from tileops.backend import OpNotAvailableError, OpNotServedError, default_target
+from tileops.backend import BUILTIN, OpNotAvailableError, OpNotServedError, default_target
 
 pytestmark = pytest.mark.smoke
 
@@ -35,6 +35,7 @@ def _item(*marks: pytest.MarkDecorator, path: str = "tests/test_foo.py") -> Simp
         name="test_foo",
         originalname="test_foo",
         callspec=None,
+        parent=SimpleNamespace(stash={}, nodeid=path),
         config=SimpleNamespace(
             stash={}, hook=SimpleNamespace(pytest_deselected=lambda items: None)
         ),
@@ -63,11 +64,27 @@ def test_an_architecture_mark_already_needs_cuda():
     assert "sm90 already needs CUDA" in error
 
 
-def test_in_tests_ops_in_tree_kernels_already_drops_a_test_off_cuda():
-    marks = (pytest.mark.cuda_only("cuda-reference"), pytest.mark.in_tree_kernels)
-    (error,) = _cuda_only_errors(_item(*marks, path="tests/ops/test_foo.py"), archs=[])
-    assert "in_tree_kernels already drops it" in error
-    assert _cuda_only_errors(_item(*marks), archs=[]) == [], "outside tests/ops a cpu run keeps it"
+@pytest.mark.parametrize("reason", ["cuda-kernel", "cuda-reference"])
+def test_in_tree_kernel_checks_can_also_require_cuda(reason):
+    marks = (pytest.mark.cuda_only(reason), pytest.mark.in_tree_kernels)
+    assert _cuda_only_errors(_item(*marks, path="tests/ops/test_foo.py"), archs=[]) == []
+
+
+@pytest.mark.parametrize("device", ["musa", "cuda"])
+def test_builtin_device_filters_only_cuda_specific_checks(monkeypatch, device):
+    monkeypatch.setattr(conftest, "_cuda_only_must_fail", False)
+    monkeypatch.setattr(conftest, "_run_capability", lambda: None)
+    monkeypatch.setattr(workloads.device, "_device", device)
+    monkeypatch.setattr(conftest, "default_target", lambda: BUILTIN)
+    generic = _item(pytest.mark.in_tree_kernels, path="tests/ops/test_generic.py")
+    cuda = _item(
+        pytest.mark.in_tree_kernels,
+        pytest.mark.cuda_only("cuda-kernel"),
+        path="tests/ops/test_cuda.py",
+    )
+    items = [generic, cuda]
+    pytest_collection_modifyitems(items)
+    assert items == ([generic, cuda] if device == "cuda" else [generic])
 
 
 def test_an_in_tree_kernel_in_tests_ops_is_marked_in_tree_kernels():
@@ -297,6 +314,7 @@ def test_an_unvalidated_cuda_only_test_is_not_a_failed_claim(checking_claims_off
 @pytest.fixture
 def run_on_sm90(monkeypatch):
     """A run on a compute capability 9.0 device, with no architecture-marked skip recorded."""
+    monkeypatch.setattr(workloads.device, "_device", "cuda")
     monkeypatch.setattr(conftest, "_run_capability", lambda: (9, 0))
     monkeypatch.setattr(conftest, "_arch_skipped", defaultdict(list))
 

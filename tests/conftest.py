@@ -208,14 +208,14 @@ def _cuda_only_errors(item: pytest.Item, archs: list[str]) -> list[str]:
     ]
     if archs and all(_ARCH_MARKERS[marker][0] == "cuda" for marker in archs):
         errors.append(f"{item.nodeid}: {archs[0]} already needs CUDA; drop cuda_only")
-    if "tests/ops/" in str(item.path):
-        # Off CUDA, tests/ops runs only under a backend target, which drops in_tree_kernels.
-        if item.get_closest_marker("in_tree_kernels") is not None:
-            errors.append(
-                f"{item.nodeid}: in_tree_kernels already drops it off CUDA; drop cuda_only"
-            )
-        elif any(mark.args == ("cuda-kernel",) for mark in marks):
-            errors.append(f"{item.nodeid}: an in-tree kernel in tests/ops is in_tree_kernels")
+    # In-tree implementations can also serve MUSA. A CUDA-specific implementation
+    # check needs both markers: device restriction and implementation restriction.
+    if (
+        "tests/ops/" in str(item.path)
+        and item.get_closest_marker("in_tree_kernels") is None
+        and any(mark.args == ("cuda-kernel",) for mark in marks)
+    ):
+        errors.append(f"{item.nodeid}: an in-tree kernel in tests/ops is in_tree_kernels")
     return errors
 
 

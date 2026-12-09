@@ -123,6 +123,8 @@ def test_concat(S, dim, D) -> None:
     check(workload, ConcatFwdOp(**call.arguments()), *workload.gen_inputs())
 
 
+# The tests below inspect CUDA kernel strategies and generated code. Their
+# in_tree_kernels marker alone also admits the in-tree MUSA implementations.
 def _checked_launches(call, monkeypatch) -> list[tuple[str, tuple]]:
     """Check the op on *call*'s inputs, and return each launch's program build and facts."""
     workload = ConcatWorkload(call)
@@ -139,6 +141,7 @@ def _checked_launches(call, monkeypatch) -> list[tuple[str, tuple]]:
 
 
 @pytest.mark.in_tree_kernels
+@pytest.mark.cuda_only("cuda-kernel")
 @pytest.mark.parametrize(
     "widths",
     [
@@ -164,6 +167,7 @@ def test_concat_flat_rows_within_one_wave_at_four(widths, monkeypatch) -> None:
 
 
 @pytest.mark.in_tree_kernels
+@pytest.mark.cuda_only("cuda-kernel")
 @pytest.mark.parametrize(
     "S, dim, fixed",
     [
@@ -185,6 +189,7 @@ def test_concat_flat_compiled_widths(S, dim, fixed, monkeypatch) -> None:
 
 
 @pytest.mark.in_tree_kernels
+@pytest.mark.cuda_only("cuda-kernel")
 @pytest.mark.parametrize(
     "dtypes, widths",
     [
@@ -219,6 +224,7 @@ _WIDE_ROW_BYTES = 2 * 1024 * 2 + 2048 * 4
 
 
 @pytest.mark.in_tree_kernels
+@pytest.mark.cuda_only("cuda-kernel")
 @pytest.mark.parametrize(
     "rows, widths, program",
     [
@@ -271,6 +277,7 @@ def test_concat_widen_dispatch(rows, widths, program, monkeypatch) -> None:
 
 
 @pytest.mark.in_tree_kernels
+@pytest.mark.cuda_only("cuda-kernel")
 @pytest.mark.parametrize(
     "S, dim, fixed",
     [
@@ -312,6 +319,7 @@ def test_concat_rows_compiled_widths(S, dim, fixed, monkeypatch) -> None:
 
 
 @pytest.mark.in_tree_kernels
+@pytest.mark.cuda_only("cuda-kernel")
 @pytest.mark.parametrize(
     "S, bits",
     [
@@ -339,6 +347,7 @@ def test_concat_rows_compiled_widths_vector_reads(S, bits, monkeypatch) -> None:
 
 
 @pytest.mark.in_tree_kernels
+@pytest.mark.cuda_only("cuda-kernel")
 @pytest.mark.parametrize(
     "extra, per_thread",
     [
@@ -366,6 +375,7 @@ def test_concat_rows_thread_capacity(extra, per_thread, monkeypatch) -> None:
 
 @pytest.mark.smoke
 @pytest.mark.in_tree_kernels
+@pytest.mark.cuda_only("cuda-kernel")
 def test_concat_rows_without_profile_facts(monkeypatch) -> None:
     """Two float16 inputs of 4096 columns joined along dim 1, past one resident wave of
     one-vector CTAs and within it at eight, on a device whose profile holds no DRAM latency or
@@ -387,6 +397,7 @@ def test_concat_rows_without_profile_facts(monkeypatch) -> None:
 
 
 @pytest.mark.in_tree_kernels
+@pytest.mark.cuda_only("cuda-kernel")
 @pytest.mark.parametrize(
     "extra, per_thread",
     [
