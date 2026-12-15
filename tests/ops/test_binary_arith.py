@@ -339,6 +339,17 @@ def test_float16_div_rounds_subnormal_ties_as_torch(broadcast) -> None:
 
 @pytest.mark.smoke
 @requires_run_device
+def test_float16_div_rounds_subnormal_ties_in_vector_tail() -> None:
+    """Correct both vector blocks and the scalar tail of a ragged FP16 division."""
+    workload = Float16DivisorClassesWorkload("DivFwdOp")
+    a, b = (x.flatten()[:-1].clone() for x in workload.gen_inputs())
+    a[-1], b[-1] = -91 * 2.0**-24, 14.0
+    # Reuse the bit-exact policy, including signed zeros and NaN locations.
+    check(workload, DivFwdOp(), a, b)
+
+
+@pytest.mark.smoke
+@requires_run_device
 @pytest.mark.parametrize(
     "a_shape, b_shape",
     [

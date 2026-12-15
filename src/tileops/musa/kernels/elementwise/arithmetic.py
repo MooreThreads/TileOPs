@@ -4,6 +4,7 @@ import tilelang.language as T
 import tvm.tirx as tirx
 
 from tileops._kernels.constants import VECTOR_ACCESS_BYTES
+from tileops._kernels.elementwise._division import half_quotient
 from tileops._kernels.elementwise._nan import bound, nan_max, nan_min
 from tileops._kernels.elementwise.arithmetic import (
     _FAST_QUOTIENT,
@@ -122,6 +123,9 @@ class DivFwdKernel(MusaKernel, _DivFwdKernel):
         num, den = T.Cast("float32", a), T.Cast("float32", b)
         if a.dtype == "float32":
             return T.ieee_fdiv(num, den)
+        if a.dtype == "float16":
+            # Correct approximation error before rounding a subnormal FP16 tie.
+            return T.Cast(a.dtype, half_quotient(num, den))
         return T.Cast(a.dtype, float32_quotient(str(a.dtype), num, den))
 
     @property

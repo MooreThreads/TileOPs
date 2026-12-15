@@ -3,6 +3,7 @@
 import tilelang
 import tilelang.language as T
 
+from tileops._csrc import csrc_include
 from tileops._kernels.constants import VECTOR_ACCESS_BYTES
 
 _VECTOR = VECTOR_ACCESS_BYTES // 2
@@ -18,6 +19,7 @@ def has_vector_tail(elements):
 @tilelang.jit(
     target="musa",
     out_idx=[2],
+    compile_flags=csrc_include("approx_math.h"),
     pass_configs={tilelang.PassConfigKey.TL_DISABLE_SAFE_MEMORY_ACCESS: True},
 )
 def div_fp16_ragged(elements, quotient):

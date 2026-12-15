@@ -3,6 +3,7 @@
 import tilelang.language as T
 
 from tileops._kernels.constants import LOG2E, VECTOR_ACCESS_BYTES
+from tileops._kernels.elementwise._division import quartered_fdiv
 from tileops._kernels.elementwise._nan import bound
 from tileops._kernels.elementwise.activations import _GELU_TANH_COEFF, _SQRT_2_OVER_PI
 from tileops._kernels.elementwise.activations import (
@@ -286,6 +287,10 @@ def _musa_silu(x):
     if x.dtype == "bfloat16":
         return _bf16_silu(wide)
     den = one + T.exp2(-wide * T.cast(LOG2E, "float32"))
+    if x.dtype == "float16":
+        # Keep large finite denominators in range and the activation nonzero
+        # until the fused multiply (notably gate=-88 times an infinite value).
+        return quartered_fdiv(wide, den)
     return float32_quotient(str(x.dtype), wide, den)
 
 
