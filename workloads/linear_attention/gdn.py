@@ -235,7 +235,18 @@ def gdn_ref(
                 * (k_c @ k_c.transpose(-1, -2))
             )
             rhs = step[..., None] * (v_c - log_decay.exp()[..., None] * (k_c @ live))
-            written = torch.linalg.solve_triangular(system, rhs, upper=False, unitriangular=True)
+            if system.device.type == "musa":
+                from tileops.musa.compat.fp64_runtime import call_fp64_reference
+
+                written = call_fp64_reference(
+                    torch.linalg.solve_triangular,
+                    system,
+                    rhs,
+                    upper=False,
+                    unitriangular=True,
+                )
+            else:
+                written = torch.linalg.solve_triangular(system, rhs, upper=False, unitriangular=True)
             attention = gap.masked_fill(~inclusive, -torch.inf).exp() * (
                 q_c @ k_c.transpose(-1, -2)
             )

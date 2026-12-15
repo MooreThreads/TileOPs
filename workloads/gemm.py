@@ -325,7 +325,15 @@ class GEMMINT8W8A8Workload(WorkloadBase):
 
         Every partial sum is an integer below ``127 * 127 * K``, exact in float64.
         """
-        acc = torch.matmul(a.double(), b.double().T).float()
+        if a.device.type == "musa":
+            from tileops.musa.compat.fp64_runtime import call_fp64_reference
+
+            # The MUSA FP64 matmul path can leave a stale NOT_SUPPORTED status for
+            # the following cast; keep the reference operation and its exact result.
+            acc64 = call_fp64_reference(torch.matmul, a.double(), b.double().T)
+        else:
+            acc64 = torch.matmul(a.double(), b.double().T)
+        acc = acc64.float()
         out = acc * a_scale * b_scale
         if bias is not None:
             out = out + bias.float()

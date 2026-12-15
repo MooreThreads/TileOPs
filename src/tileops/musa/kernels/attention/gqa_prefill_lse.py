@@ -20,6 +20,9 @@ def aligned_lse_prefill_block_m(call):
     if not call.is_causal or not 0 < seq_q <= seq_kv or seq_kv % BLOCK_N or dim % 32:
         return 0
 
+    # The device limit covers static and dynamic shared memory together.
+    # MP31's MCC math calls reserve an extra 4 KiB in the compiled kernel.
+    dynamic_budget = call.smem_budget - (4096 if call.arch == 31 else 0)
     for block_m in (128, 64):
         if block_m == 128 and seq_kv < 2 * STAGES * BLOCK_N:
             continue
@@ -28,7 +31,7 @@ def aligned_lse_prefill_block_m(call):
         if (
             seq_q % block_m == 0
             and call.batch * call.heads * (seq_q // block_m) >= call.sm_count
-            and shared * call.dtype.itemsize + reserve <= call.smem_budget
+            and shared * call.dtype.itemsize + reserve <= dynamic_budget
         ):
             return block_m
     return 0

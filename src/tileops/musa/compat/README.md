@@ -14,6 +14,8 @@ MUSA 后端通过 `compat/__init__.py` 统一安装已启用的兼容补丁。
 
 ## PyTorch
 
+`call_fp64_reference`：MUSA 5.3 的 FP64 矩阵乘法和三角求解在参考计算成功后可能遗留错误码 36，令后续无关操作误报驱动 API 不支持。仅在 MUSA eager 参考路径、前两个参数均为 FP64 张量且调用前无错误时，验证同步成功后清除这个确定的遗留状态；真实同步错误、其他错误码、编译路径和被测内核保持原样。
+
 `getitem_wide_float16_row_index`：MUSA 的连续二维 FP16 表在列宽超过 `2**31` 时，单个 int64 张量按行进行高级索引会卡在设备同步。对该调用改用 `index_select(0, ...)`，保留索引形状和负索引语义；CPU 和其他索引形式不变。
 
 `tensor_single_musa_int64_scalar`：`torch.tensor` 从仅含一个 MUSA int64 标量张量的列表构造张量时可能误把标量当作序列。仅在原调用出现该错误时提取标量并重试，保留默认设备与原值。

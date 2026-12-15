@@ -54,7 +54,10 @@ def request_packed(*, batch, seq_len, heads, topk, page_size, sm_scale, split, w
     pages = T.dynamic("pages")
     width = T.dynamic("width")
     keys_per_part = topk // split
-    row_slots = min(keys_per_part, 1024)
+    # Keep the Q/K/V tiles intact, but stage fewer row indices per window.
+    # A 1024-index window overflows MP31's shared-memory limit once MCC's
+    # 4 KiB static call area and the reduction workspace are included.
+    row_slots = min(keys_per_part, 256)
     window_tiles = row_slots // block_k
     tile_count = topk // block_k
     span = batch * tile_count

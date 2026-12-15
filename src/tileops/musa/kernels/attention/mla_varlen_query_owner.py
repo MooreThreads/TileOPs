@@ -13,7 +13,10 @@ def query_owner(batch, heads, dtype, causal, scale):
     total = T.dynamic("total_query")
     block_m, block_n = 256, 64
     consumers, prob_groups = 512, 4
-    stages_k, stages_v = 2, 1
+    # Two K stages fill all 192 KiB of MP31 shared memory. MCC's precise
+    # division also reserves 4 KiB statically; one K stage leaves 24 KiB free
+    # without changing the query tile, consumer layout, or arithmetic.
+    stages_k, stages_v = 1, 1
     rounds_k, rounds_v = 2 * stages_k, 2 * stages_v
     scale2 = scale * LOG2E
     pack_cast = dtype == "bfloat16"
