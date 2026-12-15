@@ -13,9 +13,9 @@ runtime path was selected explicitly instead of changing that symlink.
 
 The one-shot probes are kept in the repository:
 
-- [ddr_mcu_probe.mu](../../benchmarks/hardware/memory/ddr_mcu_probe.mu)
+- [ddr_mcu_probe.mu](../../benchmarks/hardware/ddr_mcu_probe.mu)
   launches exactly one copy, triad, read, or write kernel.
-- [fp32_mcu_probe.mu](../../benchmarks/hardware/compute/fp32_mcu_probe.mu)
+- [fp32_mcu_probe.mu](../../benchmarks/hardware/fp32_mcu_probe.mu)
   launches a scalar FP32 FMA kernel and optionally measures it with MUSA
   events.
 
@@ -26,13 +26,13 @@ Compile them for MP31 with the matching runtime/toolchain:
   --musa-path=/usr/local/musa-4.3.5 \
   --offload-arch=mp_31 \
   -o /tmp/s5000_ddr_mcu_probe \
-  benchmarks/hardware/memory/ddr_mcu_probe.mu
+  benchmarks/hardware/ddr_mcu_probe.mu
 
 /usr/local/musa-4.3.5/bin/mcc -O3 -mtgpu \
   --musa-path=/usr/local/musa-4.3.5 \
   --offload-arch=mp_31 \
   -o /tmp/s5000_fp32_mcu_probe \
-  benchmarks/hardware/compute/fp32_mcu_probe.mu
+  benchmarks/hardware/fp32_mcu_probe.mu
 ```
 
 Use this runtime prefix for the compiled probes and MCU:
