@@ -8,3 +8,4 @@ specification; follow [the main index](../README.md) and
 | Document                                                  | Note                                                            |
 | --------------------------------------------------------- | --------------------------------------------------------------- |
 | [Project structure summary](project-structure-summary.md) | Pre-`src/` layout snapshot; useful for historical context only. |
+| [MUSA migration to lyc/1207](migration-lyc-1207.md) | Migration scope, integration decisions and validation at the time. |
