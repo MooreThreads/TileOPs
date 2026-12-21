@@ -54,25 +54,28 @@ def isclose_dtype_complex() -> None:
     torch.isclose = isclose
 
 
-def _wrap_argreduce(original):
+def _wrap_argreduce(original, dtypes=(torch.float32,)):
     @wraps(original)
     def argreduce(input, dim=None, keepdim=False, *, out=None):
         if input.device.type == "musa" and input.ndim == 0 and dim == 0:
             return torch.zeros((), dtype=torch.int64, device=input.device, out=out)
         result = original(input, dim=dim, keepdim=keepdim, out=out)
-        if input.device.type != "musa" or input.dtype != torch.float32:
+        if input.device.type != "musa" or input.dtype not in dtypes or input.ndim == 0:
             return result
-        if input.ndim == 1:
-            axis = 0
-        elif input.ndim == 2 and dim is not None:
-            axis = dim % 2
+        # The MUSA reduction can select the last NaN. Integer indices and amin
+        # restore Torch's first-index rule independently of the TileOPs kernels.
+        if dim is None:
+            values = input.reshape(-1)
+            width = values.numel()
+            indices = torch.arange(width, device=input.device)
+            first_nan = torch.where(values.isnan(), indices, width).amin().reshape(result.shape)
         else:
-            return result
-        width = input.size(axis)
-        indices = torch.arange(width, device=input.device)
-        if input.ndim == 2 and axis == 0:
-            indices = indices[:, None]
-        first_nan = torch.where(input.isnan(), indices, width).amin(dim=axis, keepdim=keepdim)
+            axis = dim % input.ndim
+            width = input.size(axis)
+            shape = [1] * input.ndim
+            shape[axis] = width
+            indices = torch.arange(width, device=input.device).reshape(shape)
+            first_nan = torch.where(input.isnan(), indices, width).amin(dim=axis, keepdim=keepdim)
         return torch.where(first_nan < width, first_nan, result, out=result)
 
     return argreduce
@@ -83,7 +86,7 @@ def argmax_scalar_or_multiple_nans() -> None:
 
 
 def argmin_scalar_or_multiple_nans() -> None:
-    torch.argmin = _wrap_argreduce(torch.argmin)
+    torch.argmin = _wrap_argreduce(torch.argmin, (torch.float16, torch.bfloat16, torch.float32))
 
 
 def avg_pool2d_divisor_override_neg_1() -> None:

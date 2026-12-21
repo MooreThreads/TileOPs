@@ -1,5 +1,7 @@
 """MUSA reference edge cases checked against CPU semantics."""
 
+import math
+
 import pytest
 import torch
 import torch.nn.functional as F
@@ -50,3 +52,28 @@ def test_max_pool_indices_negative_infinity_reference():
     ):
         for actual, want in zip(got, expected, strict=True):
             torch.testing.assert_close(actual.cpu(), want, rtol=0, atol=0)
+
+
+@pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16, torch.float32])
+@pytest.mark.parametrize(
+    "shape,dim", [((2, 8192), -1), ((4, 8, 256), 0), ((2, 3, 9), 1), ((2, 3, 9), None)]
+)
+@pytest.mark.parametrize("keepdim", [False, True])
+def test_argmin_first_nan_matches_cpu(dtype, shape, dim, keepdim):
+    from tileops.backend import BUILTIN
+    from tileops.reduction import ArgminFwdOp
+
+    x = torch.arange(math.prod(shape), dtype=torch.float32, device="cpu").reshape(shape).to(dtype)
+    if dim is None:
+        x.flatten()[0], x.flatten()[-1] = -float("nan"), float("nan")
+    else:
+        x.select(dim, 0).fill_(-float("nan"))
+        x.select(dim, x.shape[dim] - 1).fill_(float("nan"))
+    expected = torch.argmin(x, dim=dim, keepdim=keepdim)
+    value = x.to("musa")
+    output = torch.empty_like(expected, device="musa")
+    actual = torch.argmin(value, dim=dim, keepdim=keepdim, out=output)
+    assert actual is output
+    torch.testing.assert_close(actual.cpu(), expected, rtol=0, atol=0)
+    result = ArgminFwdOp(dim=dim, keepdim=keepdim, target=BUILTIN)(value)
+    torch.testing.assert_close(result.cpu(), expected, rtol=0, atol=0)

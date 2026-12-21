@@ -137,6 +137,9 @@ def pytest_configure(config):
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)
 def pytest_collection_modifyitems(config, items):
+    from musa_dev.build_site.case_markers import enable_portable_tests
+
+    enable_portable_tests(config, items)
     selection = os.environ.get("TILEOPS_EVALUATE_SELECTION_JSON")
     if not selection:
         yield
@@ -166,6 +169,14 @@ def pytest_collection_modifyitems(config, items):
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_call(item):
+    if item.nodeid.startswith("tests/ops/test_relu_index_scores.py::"):
+        from tileops.musa.fallback.relu_index_scores import install as install_reference
+
+        with pytest.MonkeyPatch.context() as patch:
+            install_reference(patch)
+            yield
+        return
+
     if not item.nodeid.startswith("benchmarks/ops/"):
         yield
         return

@@ -108,7 +108,7 @@ def musa_gemm_w4a8_kernel(m: int, n: int, k: int) -> Callable:
                     if packed_decode:
                         for row, quad in T.Parallel(block_n, block_k // 4):
                             col = k_start + quad * 4
-                            decoded = T.call_extern(
+                            decoded = T.call_extern(  # lint: extern-target allow: declared in musa/csrc/w4a8_decode_quad.h.
                                 "uint64",
                                 "tileops::w4a8_decode_quad",
                                 T.cast(packed[n0 + row, col // 2], "uint32"),
@@ -160,6 +160,15 @@ class MusaW4A8RepackKernel(Kernel, W4A8RepackFwdInterface):
     autotune_accepts_random_int_inputs: bool = True
 
     @classmethod
+    def refusal(cls, call: W4A8RepackCall) -> str | None:
+        # Match the public W4A8 domain even though an identity copy could accept more.
+        if call.n <= 0 or call.k <= 0:
+            return f"repack needs positive N and K, got N={call.n}, K={call.k}"
+        if call.n % 16 or call.k % 128:
+            return f"repack needs N={call.n} to be a multiple of 16 and K={call.k} of 128"
+        return super().refusal(call)
+
+    @classmethod
     def entry_for(cls, call: W4A8RepackCall) -> Entry:
         return (call.n, call.k), lambda: cls(call.n, call.k, device_index=call.device.index)
 
@@ -176,7 +185,11 @@ class MusaW4A8RepackKernel(Kernel, W4A8RepackFwdInterface):
         self.kernel = musa_w4a8_repack_kernel(n, k)
         self.init_config(config)
 
-    def forward(self, packed_weight: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, packed_weight: torch.Tensor, weight_group_scale: torch.Tensor | None = None
+    ) -> torch.Tensor:
+        # MUSA decodes with the scales passed to each GEMM call. Its row-major weight
+        # therefore needs no cached scale tables, with or without this optional input.
         return self.program(self._compile)(packed_weight)
 
     def _compile(self, cfg: dict) -> Callable:

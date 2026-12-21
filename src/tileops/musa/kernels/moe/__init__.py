@@ -140,7 +140,6 @@ REGISTRY = {
     "MoEGroupedGEMMFwdOp": {"grouped_gemm_mma": MoEGroupedGEMMKernel},
     "MoEGroupedGEMMFP8FwdOp": {"grouped_gemm_fp8": MusaMoEGroupedGEMMFP8Kernel},
     "MoEPermuteAlignFwdOp": {"permute_align": MoEPermuteAlignKernel},
-    "MoEPrePermuteFwdOp": {"pre_permute_contiguous": MoEPrePermuteContiguousKernel},
     "MoEPrePermuteWithScalesFwdOp": {"pre_permute_contiguous": MoEPrePermuteContiguousKernel},
     "MoEPostPermuteFwdOp": {"post_permute_contiguous": MoEUnpermuteKernel},
     "SharedExpertMLPFwdOp": {"shared_expert_mlp": SharedExpertMLPKernel},

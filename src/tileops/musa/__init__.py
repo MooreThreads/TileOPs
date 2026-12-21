@@ -31,6 +31,7 @@ from tileops.musa.kernels.rope import REGISTRY as ROPE_REGISTRY
 from tileops.musa.kernels.sampling import REGISTRY as SAMPLING_REGISTRY
 from tileops.musa.kernels.sequence_modeling import REGISTRY as SEQUENCE_MODELING_REGISTRY
 from tileops.musa.kernels.transform import REGISTRY as TRANSFORM_REGISTRY
+from tileops.musa.ops import KERNEL_OP_BUILDERS
 from tileops.musa.ops import TARGET_BUILDERS as OP_TARGET_BUILDERS
 
 DEVICE_TYPE = "musa"
@@ -82,6 +83,8 @@ def register() -> None:
             for key, kernel in kernels.items():
                 register_kernel_type(op, f"{key}_musa", kernel)
     for op, builder in ELEMENTWISE_TARGET_BUILDERS.items():
+        register_kernel_builder(op, DEVICE_TYPE, builder)
+    for op, builder in KERNEL_OP_BUILDERS.items():
         register_kernel_builder(op, DEVICE_TYPE, builder)
     for op, builder in OP_TARGET_BUILDERS.items():
         register_kernel_builder(op, DEVICE_TYPE, builder, builtin_device=DEVICE_TYPE)

@@ -46,4 +46,7 @@ def import_tilekernels(module):
         import_module(name).torch = torch_for_tilekernels
     if module in ("tile_kernels", "tile_kernels.quant"):
         _per_token_cast_musa()
+        from tileops.musa.compat import tilekernels_swiglu
+
+        tilekernels_swiglu.install()
     return result

@@ -172,6 +172,11 @@ def _compiled_or_eager(case, tags, implementations):
 def install(module, patch):
     """Intercept only the providers selected by the unchanged benchmark."""
     name = module.__name__.rpartition(".")[2]
+    if name in {"bench_block_index_prepare", "bench_relu_index_scores", "bench_gated_decode"}:
+        from tileops.musa.fallback import decoder_benchmarks
+
+        decoder_benchmarks.install(module, patch)
+        return
     if name == "bench_kda":
         from tileops.musa.fallback import kda
 
@@ -442,7 +447,16 @@ def install(module, patch):
                         implementations.pop(tag, None)
                         implementations[f"{tag}({suffix})"] = function
                 try:
-                    return compare(runner, implementations)
+                    reported = implementations
+                    if (
+                        name == "bench_fused_gated"
+                        and isinstance(runner.op, module.SiLUAndMulFwdOp)
+                        and "tilekernels" in implementations
+                    ):
+                        # Keep provider keys for fallback matching; report the MUSA hint policy.
+                        reported = dict(implementations)
+                        reported["tilekernels(musa-no-prefetch)"] = reported.pop("tilekernels")
+                    return compare(runner, reported)
                 except _MXFP4BaselineUnavailableError as exc:
                     tag, reason = exc.args
                     print(f"  [skip] {tag}: {reason}")
@@ -476,3 +490,8 @@ def install(module, patch):
         return compare(runner, implementations)
 
     patch.setattr(bench.Runner, "compare", compare_with_fallback)
+
+    if name == "bench_hyper_connection":
+        from tileops.musa.fallback import decoder_benchmarks
+
+        decoder_benchmarks.install(module, patch)

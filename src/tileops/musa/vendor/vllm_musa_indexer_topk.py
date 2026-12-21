@@ -11,10 +11,21 @@ def _entry(major, minor):
     from torch_musa.utils.musa_extension import load
 
     source = Path(__file__).resolve().parents[1] / "csrc" / "vllm_musa_indexer_topk.mu"
+    native_include = Path(torch.__file__).resolve().parent / "include"
+    # Torch MUSA supplies converted headers via -isystem. CPATH would otherwise
+    # put raw Torch/CUDA headers first. Mark the raw directories as system paths
+    # after the converted ones; MCC deduplicates matching CPATH entries there.
+    flags = [
+        f"--offload-arch=mp_{major}{minor}",
+        "-isystem",
+        str(native_include),
+        "-isystem",
+        str(native_include / "torch/csrc/api/include"),
+    ]
     load(
         "tileops_vllm_musa_indexer_topk",
         [str(source)],
-        extra_musa_cflags=[f"--offload-arch=mp_{major}{minor}"],
+        extra_musa_cflags=flags,
         is_python_module=False,
     )
     return torch.ops.tileops_vllm_musa.indexer_topk

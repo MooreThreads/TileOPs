@@ -5,7 +5,9 @@ from tvm import tirx
 
 from tileops._kernels.constants import MAX_GRID_YZ_BLOCKS, VECTOR_ACCESS_BYTES, WARP_LANES
 from tileops._kernels.rope_cos_sin import RoPECosSinKernel as _RoPECosSinKernel
-from tileops._kernels.rope_cos_sin import _rope_cos_sin_kernel
+from tileops._kernels.rope_cos_sin import (  # lint: import-boundary allow: rewrite the shared program's 64-bit shuffles for MUSA.
+    _rope_cos_sin_kernel,
+)
 from tileops._kernels.rope_positions import RoPENeoxPositionIdsKernel as _RoPENeoxPositionIdsKernel
 from tileops._kernels.rope_positions import RoPENonNeoxKernel as _RoPENonNeoxKernel
 from tileops.musa.kernels.rope._base import MusaRopeKernel
@@ -97,9 +99,18 @@ class RoPECosSinKernel(MusaRopeKernel, _RoPECosSinKernel):
         launch = self.program(self._compile_dense_rows, threads)
         return launch(x, cos[seqlen_offsets:end], sin[seqlen_offsets:end])
 
-    def _compile(self, cfg: dict, vec: int, unit_columns: bool, wide: bool, contiguous: bool):
+    def _compile(
+        self,
+        cfg: dict,
+        vec: int,
+        unit_columns: bool,
+        wide: bool,
+        contiguous: bool,
+        in_table: bool,
+        index: str,
+    ):
         if self.call.seqlens_dtype is None or self.call.offset_dtype is None:
-            return super()._compile(cfg, vec, unit_columns, wide, contiguous)
+            return super()._compile(cfg, vec, unit_columns, wide, contiguous, in_table, index)
         builder = _rope_cos_sin_kernel(
             self.call.heads,
             self.call.head_dim,
@@ -114,6 +125,8 @@ class RoPECosSinKernel(MusaRopeKernel, _RoPECosSinKernel):
             vec,
             unit_columns,
             contiguous,
+            in_table,
+            index,
         )
         prim = builder.get_tir(cfg["threads"], 1 if wide else cfg["heads"])
         body = tirx.stmt_functor.ir_transform(prim.body, None, _musa_shuffle64, ["tirx.Call"])

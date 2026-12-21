@@ -59,3 +59,22 @@ TileKernels 的配置及量化模块通过 `torch.musa` 查询设备属性，不
 `install_fpclass_compat`：将 MUSA 编译器无法处理的标量和向量 `llvm.is.fpclass.f32` 转为 IEEE 位分类，保留正负零、次正规数、无穷以及两类 NaN 的语义。
 
 `install_sdk_toolchain_compat`：针对 `3.6.0+musa5.3.0` Triton 与 LLVM 14 SDK 的组合，在 MP31/MP32 默认使用 SDK 的 llc 和 ld.lld，避免自带 LLVM 20 生成 SDK 未提供的 `__mt_div_prec_f32`。选项在编译缓存键形成前生效；显式指定的编译器路径优先。
+
+## Argmin 的 NaN 首索引
+
+当前 Torch MUSA 的 FP16/BF16 `torch.argmin` 在同一归约中存在多个 NaN 时可能返回
+最后一个 NaN；CPU Torch 和 TileOPs 返回第一个。已有的 `torch.argmin` 兼容包装
+现覆盖 FP16、BF16、FP32，支持任意维度、`dim=None`、`keepdim` 和 `out`。修正使用
+独立的 Torch NaN 掩码、整数索引和 `amin`，不调用 TileOPs 算子；无 NaN 的归约保留
+原结果，CPU/CUDA 调用不变。FP32 `torch.argmax` 的已有首 NaN 修正也扩展到任意维度。
+
+`tests/kernels/test_musa_reference_edges.py::test_argmin_first_nan_matches_cpu` 用 CPU
+Torch 作独立预期，同时校验兼容参考与生产算子，保持严格索引相等。
+
+## TileKernels SwiGLU 预取适配
+
+BF16/FP32 `quant.swiglu_forward` 的 TIR 在 MUSA 编译前移除可选的 CUDA PTX L2
+预取 helper 及调用，计算和原始 builder/source 不变。基线标记为
+`tilekernels(musa-no-prefetch)`，明确记录预取提示已关闭；未用 Torch 替代，也未
+宣称量化 forward、backward 或 CUDA PDL 已适配。回归测试见
+[test_tilekernels_swiglu.py](../../../../musa_dev/tests/test_tilekernels_swiglu.py)。

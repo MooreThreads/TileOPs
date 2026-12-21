@@ -4,6 +4,10 @@
 
 namespace tileops {
 
+__device__ __forceinline__ void load16_nc_evict_first(void* dst, const void* src) {
+  __builtin_memcpy(dst, src, 16);
+}
+
 __device__ __forceinline__ void load16_evict_first(void* dst, const void* src) {
   __builtin_memcpy(dst, src, 16);
 }

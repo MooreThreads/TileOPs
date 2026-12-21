@@ -25,7 +25,7 @@ class MusaTopKSelectKernel(MusaSparseKernel, TopKSelectKernel):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self._fill_only:
+        if self._fill_only and not self.append_tail:
             self.kernel = topk_select_fill(
                 self.batch,
                 self.seq_len,

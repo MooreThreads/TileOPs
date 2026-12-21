@@ -71,7 +71,7 @@ class HyperConnectionPostVectorKernel(HyperConnectionPostKernel):
             regime != "wide"
             or cfg != self.default_config
             or self.mix_dtype != torch.bfloat16
-            or self.vector < _VECTOR
+            or self.c % _VECTOR
             or self.c < _TILE
             or self.n & (self.n - 1)
             or self.n * (self.n + 1) > _MAX_WEIGHT_REGISTERS

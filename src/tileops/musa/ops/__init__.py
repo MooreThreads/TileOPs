@@ -5,18 +5,27 @@ import torch
 from tileops._kernels.elementwise.call_spec import DropoutFwdInterface
 from tileops._kernels.gemm import BMMFP8Call
 from tileops._kernels.linear_attention.call_spec import KDACall
+from tileops._ops.attention.block_index_prepare import BlockIndexPrepareFwdOp
 from tileops._ops.attention.gqa.bwd import GQADenseBwdOp
+from tileops._ops.attention.relu_index_scores import ReLUIndexScoresFwdOp
 from tileops._ops.elementwise.dropout import DropoutFwdOp
 from tileops._ops.gemm.bmm import BMMFP8FwdOp
 from tileops._ops.linear_attention.kda import KDAFwdOp
-from tileops._ops.moe.staged import MoEExpertMLPFwdOp
+from tileops._ops.sequence_modeling.gated_decode import (
+    FusedGatedDeltaNetDecodeFwdOp,
+    GatedResidualMixFwdOp,
+    GatedResidualProjectionFwdOp,
+    MoEResidualMergeFwdOp,
+)
+from tileops._ops.sequence_modeling.hyper_connection import HyperConnectionPostPreFwdOp
 from tileops.backend import BUILTIN, OpNotAvailableError
+from tileops.musa.kernels.attention import REGISTRY as ATTENTION_REGISTRY
 from tileops.musa.kernels.attention.portable import MusaGQABwdKernel, MusaGQABwdPreprocessKernel
 from tileops.musa.kernels.elementwise.dropout import DropoutKernel
 from tileops.musa.kernels.gemm.bmm import MusaBMMFP8Kernel, MusaBMMFP8TransposeKernel
 from tileops.musa.kernels.gemm.bmm_fp8_kn import BMMFP8KNFwdInterface, MusaBMMFP8KNKernel
 from tileops.musa.kernels.linear_attention import REGISTRY as LINEAR_ATTENTION_REGISTRY
-from tileops.musa.kernels.moe.expert_mlp import try_decode_gate_up, try_expert_mlp, try_tall_down
+from tileops.musa.kernels.sequence_modeling import REGISTRY as SEQUENCE_MODELING_REGISTRY
 
 
 class _MusaGQADenseBwdOp(GQADenseBwdOp):
@@ -166,36 +175,6 @@ class _MusaKDAFwdOp(KDAFwdOp):
         return output, initial_state
 
 
-class _MusaMoEExpertMLPFwdOp(MoEExpertMLPFwdOp):
-    def __call__(
-        self, expert_input, w_gate_up, w_down, layout_metadata, b_gate_up, b_down, *, out=None
-    ):
-        result = try_expert_mlp(
-            self.layout,
-            self.activation,
-            expert_input,
-            w_gate_up,
-            w_down,
-            layout_metadata,
-            out=out,
-            b_gate_up=b_gate_up,
-            b_down=b_down,
-        )
-        if result is not None:
-            return result
-        activated = try_decode_gate_up(
-            self.layout, self.activation, expert_input, w_gate_up, layout_metadata, bias=b_gate_up
-        )
-        if activated is None:
-            activated = self._gate_up()(expert_input, w_gate_up, layout_metadata, bias=b_gate_up)
-        result = try_tall_down(
-            self.layout, activated, w_down, layout_metadata, out=out, bias=b_down
-        )
-        if result is not None:
-            return result
-        return self._down()(activated, w_down, layout_metadata, out=out, bias=b_down)
-
-
 def _build(op_type):
     def build(*_specs, **params):
         return op_type(**params, target=BUILTIN)
@@ -203,10 +182,37 @@ def _build(op_type):
     return build
 
 
+def _kernel_op_builder(op_type):
+    # The public op already checked and records the call. Its backend implementation
+    # runs forward directly, so it does not create a second, unowned public boundary.
+    implementation = type(
+        f"_Musa{op_type.__name__}",
+        (op_type,),
+        {
+            "__module__": __name__,
+            "__call__": op_type.forward,
+            "kernel_types": {**ATTENTION_REGISTRY, **SEQUENCE_MODELING_REGISTRY}[op_type.__name__],
+        },
+    )
+    return _build(implementation)
+
+
+KERNEL_OP_BUILDERS = {
+    op.__name__: _kernel_op_builder(op)
+    for op in (
+        BlockIndexPrepareFwdOp,
+        ReLUIndexScoresFwdOp,
+        HyperConnectionPostPreFwdOp,
+        GatedResidualMixFwdOp,
+        GatedResidualProjectionFwdOp,
+        FusedGatedDeltaNetDecodeFwdOp,
+        MoEResidualMergeFwdOp,
+    )
+}
+
 TARGET_BUILDERS = {
     "BMMFP8FwdOp": _build(_MusaBMMFP8FwdOp),
     "DropoutFwdOp": _build(_MusaDropoutFwdOp),
     "GQADenseBwdOp": _build(_MusaGQADenseBwdOp),
     "KDAFwdOp": _build(_MusaKDAFwdOp),
-    "MoEExpertMLPFwdOp": _build(_MusaMoEExpertMLPFwdOp),
 }

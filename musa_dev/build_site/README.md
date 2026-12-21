@@ -38,6 +38,17 @@ python3 musa_dev/build_site/evaluate.py --batch --devices 0,1 --operators Softpl
 python3 musa_dev/build_site/evaluate.py --family elementwise --devices 0,1
 ```
 
+MUSA 评测插件会为已审核的 W4A8、gated decode 公共数值、参数校验和编译契约测试及 TopK duplicate-tail 公共测试
+临时增加 `mp31` 覆盖。上游的 `sm90` 标记保留，CUDA Graph、权重布局和实现细节
+测试不在此扩展范围；直接检查 CUDA mHC projection ring 的测试在该入口下限定 SM90。
+标记规则全部位于 `case_markers.py`，不修改共享测试源码、输入和断言。
+
+ReLUIndexScores 的 wide-offset 测试在 MUSA 上、输出元素数达到 `2**31` 时，
+由评测插件临时启用 `src/tileops/musa/fallback/relu_index_scores.py` 中的分块参考计算。
+FP32 score 块预算为 1 GiB（65536 个 key 时每块 4096 个 query），mask 保持每 64 行处理。
+完整输入、算子内核及逐元素校验不变，测试结束恢复原参考方法；其他设备和小尺寸走原方法。
+直接调用 pytest 时需加 `-p musa_dev.build_site.evaluate --tileops-device=musa` 才会加载此适配。
+
 默认读取 `~/.tileops/collect.json`，逐算子写入 `~/.tileops/YYYYMMDD/<算子名>.json`。如需使用其他路径，可同时提供两个位置参数：`<映射文件> <结果目录>`。`--family` 不与 `--operators` 同用。
 
 - `--timeout-per-case S`：每个用例的预算，默认 `30` 秒；算子总超时为测试与 benchmark 的用例总数乘以该预算。`--timeout S` 可改用固定的算子总超时，二者互斥。

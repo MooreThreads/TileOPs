@@ -1,14 +1,10 @@
-from tileops._ops.mamba import (
-    SSDChunkCumsumFwdOp,
-    SSDChunkStateFwdOp,
-    SSDRecurrentFwdOp,
-    SSDStatePassingFwdOp,
-)
+from tileops._ops.mamba import Mamba2FwdOp, SSDRecurrentFwdOp
 from tileops.musa.kernels.mamba._base import MusaMambaKernel
 from tileops.musa.kernels.mamba.causal_conv1d import (
     MusaCausalConv1dKernel,
     MusaCausalConv1dUpdateKernel,
 )
+from tileops.musa.kernels.mamba.chunk_state import MusaSSDChunkStateFwdKernel
 from tileops.musa.kernels.mamba.coupling import MusaSSDChunkCouplingKernel
 from tileops.musa.kernels.mamba.scan import MusaSSDChunkScanFwdKernel
 from tileops.musa.kernels.mamba.selective_scan import (
@@ -16,12 +12,7 @@ from tileops.musa.kernels.mamba.selective_scan import (
     MusaSelectiveScanStepKernel,
 )
 
-_OPS = (
-    SSDChunkCumsumFwdOp,
-    SSDChunkStateFwdOp,
-    SSDRecurrentFwdOp,
-    SSDStatePassingFwdOp,
-)
+_OPS = (Mamba2FwdOp, SSDRecurrentFwdOp)
 
 
 def _kernels(op_cls):
@@ -41,8 +32,9 @@ def _kernels(op_cls):
 
 
 REGISTRY = {op.__name__: _kernels(op) for op in _OPS}
-REGISTRY["SSDChunkCouplingFwdOp"] = {"ssd_chunk_coupling": MusaSSDChunkCouplingKernel}
-REGISTRY["SSDChunkScanFwdOp"] = {"ssd_chunk_scan": MusaSSDChunkScanFwdKernel}
+REGISTRY["Mamba2FwdOp"]["ssd_chunk_state_fwd"] = MusaSSDChunkStateFwdKernel
+REGISTRY["Mamba2FwdOp"]["ssd_chunk_coupling"] = MusaSSDChunkCouplingKernel
+REGISTRY["Mamba2FwdOp"]["ssd_chunk_scan_fwd"] = MusaSSDChunkScanFwdKernel
 REGISTRY["CausalConv1dFwdOp"] = {"causal_conv1d": MusaCausalConv1dKernel}
 REGISTRY["CausalConv1dUpdateFwdOp"] = {"causal_conv1d_update": MusaCausalConv1dUpdateKernel}
 REGISTRY["SelectiveScanFwdOp"] = {

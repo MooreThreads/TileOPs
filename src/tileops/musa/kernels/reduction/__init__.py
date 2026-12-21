@@ -24,7 +24,12 @@ from tileops._ops.reduction import (
 from tileops.musa.kernels.reduction._base import MusaReductionKernel
 from tileops.musa.kernels.reduction.all_rows import all_packed_rows_compile
 from tileops.musa.kernels.reduction.any_rows import any_packed_rows_compile
-from tileops.musa.kernels.reduction.argreduce import argmin_program, argreduce_short_planes
+from tileops.musa.kernels.reduction.argreduce import (
+    argmin_program,
+    argreduce_rows_program,
+    argreduce_short_planes,
+    argreduce_strided_program,
+)
 from tileops.musa.kernels.reduction.count_nonzero import (
     count_nonzero_edge_launcher,
     count_nonzero_rows_compile,
@@ -419,8 +424,12 @@ def _kernels(op_cls):
             namespace["_compile"] = mean_contiguous_compile(
                 base._compile, _reduces_contiguous_suffix
             )
+        if base.__name__ == "ArgreduceKernel":
+            namespace["_program"] = argreduce_rows_program(base._program)
+        elif base.__name__ == "ArgreduceStridedKernel":
+            namespace["_program"] = argreduce_strided_program
         if op_cls is ArgminFwdOp:
-            namespace["_program"] = argmin_program(base._program)
+            namespace["_program"] = argmin_program(namespace.get("_program", base._program))
         if base.__name__ == "ArgreduceStridedKernel":
             namespace["default_config"] = property(_argreduce_strided_default_config)
             namespace["_compile"] = _argreduce_strided_compile(base._compile)

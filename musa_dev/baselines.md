@@ -2,7 +2,7 @@
 
 下表使用 [TileOPs 上游 benchmark](https://github.com/tile-ai/TileOPs/tree/main/benchmarks/ops) 的结果标签，而非软件包名。
 
-除 `vllm(musa)`、`原标签(fallback-ref)` / `原标签(fallback-compile)`、`mublaslt-best` 三类额外标签外，均沿用上游标签。
+除 `vllm(musa)`、`原标签(fallback-ref)` / `原标签(fallback-compile)`、`mublaslt-best`、`torch-ref(musa)` / `torch-compile(musa)` 等额外标签外，均沿用上游标签。
 
 | 上游基线标签 | MUSA 支持方式 |
 | --- | --- |
@@ -25,6 +25,11 @@ MUSA 评测只加载已登记的算子，不安装或导入 vLLM 运行时。移
 源码版本为上游 [vLLM v0.34.0](https://github.com/vllm-project/vllm/tree/v0.34.0)、[vLLM MUSA 的初始移植版本](https://github.com/MooreThreads/vllm-musa/tree/4191986845371897641aa04fdb98096d524f4b69)以及[补充普通 RoPE 计算核心的版本](https://github.com/MooreThreads/vllm-musa/tree/4bf6bb9994e19a8ccbc3453c971a5627ed5ed50b)。对应许可见 [`THIRD_PARTY_NOTICES`](../THIRD_PARTY_NOTICES)。
 
 稀疏索引 TopK 使用 vLLM MUSA 的 `csrc/musa/attention/deepseek_v4_sparse_indexer_topk.mu` 中的阶段式基数选择核心，由设备编译器按评测卡架构编译，不依赖 vLLM 扩展。
+
+该基线保留单个 `.mu`，通过 `torch_musa.utils.musa_extension.load` 编译。加载器仅对
+该扩展调整头文件优先级，使 Torch MUSA 转换后的头文件排在原生 Torch include 前面，
+避免 `CPATH` 抢先引入 CUDA 版 `Half.h`。不修改安装包、全局环境或算子算法，结果仍
+标记为 `vllm(musa)`。回归测试见 [test_topk_extension.py](tests/test_topk_extension.py)。
 
 MLA KV 缓存写入中，融合入口要求位置表和 key 的类型一致。FP32 位置表使用独立的 vLLM RoPE 与 vLLM MUSA 缓存写入，不降低位置表精度：先将旋转结果写回 key 的原类型，再按缓存比例量化。两次设备调用都计时，基线标记为 `vllm(musa)`。
 
@@ -62,3 +67,31 @@ Mamba-2 SSD 的分块耦合矩阵沿用上游 Triton 实现。默认矩阵指令
 回退基线复用原用例的 `case.reference`。优先使用经数值验证的 `torch.compile` 版本，标记为 `原标签(fallback-compile)`；若无法编译或数值验证不通过，则直接运行参考实现，标记为 `原标签(fallback-ref)`。
 
 对 MATE 包装包，按用例实际调用的入口判断是否回退。导出了其他接口不代表该入口可用。入口缺失、明确拒绝当前输入或输出契约不兼容时，只替换对应基线，不移除同一用例中仍可运行的其他基线，也不放宽 TileOPs 的数值校验。评测使用默认 MATE 缓存，FA3 所需的 FlashAttention MUBIN 若无法下载，不重复请求，按基线不可用处理。
+
+## 1215 上游新增算子
+
+BlockIndexPrepare、ReLUIndexScores、HyperConnectionPostPre 和四个 gated decode
+算子的 MUSA benchmark 使用 `torch-ref(musa)` 与 `torch-compile(musa)`，分别表示
+Torch eager 与保留精度转换的全图 Inductor 实现。每个实现都先经过原有正确性校验。
+BlockIndexPrepare 和 FusedGatedDeltaNetDecode 的两种基线分别持有可写输入副本，
+在每轮计时前恢复；恢复操作不计入算子时间。
+
+当前 vendored vLLM MUSA 仅有 mHC pre/post，没有 fused post/pre 入口；该算子的
+MUSA benchmark 因此报告上述 Torch 基线，不记录为 vLLM，也不与 CUDA TF32
+基线直接计算比值。CUDA benchmark 保留原有基线。
+
+适配位于 `src/tileops/musa/fallback/decoder_benchmarks.py`，由已有的
+`musa_dev.build_site.evaluate` 插件按用例临时安装并恢复。本轮不修改共享的
+`benchmarks/ops/`、`benchmarks/baselines.py` 或共享 benchmark 测试。
+直接用 pytest 复现时需加 `-p musa_dev.build_site.evaluate`；通过正式评测脚本
+启动时会自动加载该插件。
+
+计时仍使用 MUPTI，L2 准备方式为 `torch-max-2x-l2-drained`，无需 MUSA Graph。
+基线隔离及输入恢复的回归测试见 [test_decoder_benchmarks.py](tests/test_decoder_benchmarks.py)。
+
+## TileKernels SwiGLU
+
+新增的 BF16/FP32 SiLU 基线沿用 TileKernels 的计算。MUSA 编译前仅移除不兼容的
+CUDA PTX 预取提示，结果标记为 `tilekernels(musa-no-prefetch)`；不能将该成绩当作
+原 CUDA 预取调度的速度，也不是 Torch fallback。量化输出和 backward 不在此次
+适配范围。回归测试见 [test_tilekernels_swiglu.py](tests/test_tilekernels_swiglu.py)。

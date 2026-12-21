@@ -25,6 +25,10 @@ from tileops.musa.kernels.attention.gqa_paged import MusaGQAPagedDecodeKernel
 from tileops.musa.kernels.attention.gqa_paged_multi import MusaGQAPagedMultiKernel
 from tileops.musa.kernels.attention.gqa_prefill import MusaGQAPrefillKernel
 from tileops.musa.kernels.attention.gqa_varlen import MusaGQAVarlenKernel
+from tileops.musa.kernels.attention.index_prepare import (
+    MusaBlockIndexPrepareKernel,
+    MusaReLUIndexScoresKernel,
+)
 from tileops.musa.kernels.attention.mla_decode import MusaMLADecodeKernel
 from tileops.musa.kernels.attention.mla_dense_bwd import MusaMLADenseBwdKernel
 from tileops.musa.kernels.attention.mla_paged import MusaMLAPagedKernel
@@ -163,6 +167,8 @@ class PagedKVCacheWriteKernel(MusaAttentionKernel, _PagedKVCacheWriteKernel):
 
 
 REGISTRY = {
+    "BlockIndexPrepareFwdOp": {"prepare": MusaBlockIndexPrepareKernel},
+    "ReLUIndexScoresFwdOp": {"relu_index_scores": MusaReLUIndexScoresKernel},
     "FP8LightningIndexQueryFwdOp": {"fp8_lightning_index_query": MusaFP8LightningIndexQueryKernel},
     "GatedPoolCompressFwdOp": {"gated_pool_compress": MusaGatedPoolCompressKernel},
     "DSAPagedFwdOp": {"dsa_paged_mma_kernel": MusaDSAPagedKernel},
