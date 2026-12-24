@@ -138,6 +138,10 @@ from the nightly run, each operator against the tuned libraries it competes with
 Operators are added through the loop above — start from [ops-design.md](docs/design/ops-design.md),
 which walks the path from a manifest entry to a merged kernel.
 
+## Acknowledgments
+
+This work was partially supported by the AI Center, Institute of Microelectronics of the Chinese Academy of Sciences. We thank the center's team for their support and contributions.
+
 ## License
 
 TileOPs is released under the [MIT License](LICENSE).
