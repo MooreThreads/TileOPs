@@ -20,7 +20,6 @@ description: Write TileLang kernels for MUSA from scratch or by adapting existin
 - Kernel/test locations: `references/kernel-repo-map.md`
 - Backend/template anchors: `references/tilelang-musa-repo-map.md`
 - Templates still to be filled: `references/kernel-templates.md`
-- SGLang/DeepSeek V4 no-fallback replacement, StridedTensor/dynamic-stride, and CUDA/JIT contract guidance: `references/sglang-deepseek-v4-workflow.md`
 
 ## Minimal GEMM Skeleton
 

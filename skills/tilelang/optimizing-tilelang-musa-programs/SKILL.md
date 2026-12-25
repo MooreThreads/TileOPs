@@ -20,7 +20,6 @@ description: Optimize correct TileLang MUSA kernels. Use when improving latency,
 - Autotuning TODO: `references/autotuning-guide.md`
 - Generated-code audit TODO: `references/generated-code-audit.md`
 - TileLang env vars for MUSA source/ASM dumps, replacement flows, autotune controls, cache behavior, and compile flags: `references/env-usage.md`
-- SGLang/DeepSeek V4 hot-path anti-patterns, pass configs, INT64 address rules, and domain optimization notes: `references/sglang-deepseek-v4-workflow.md`
 
 ## Change-One-Thing Method
 

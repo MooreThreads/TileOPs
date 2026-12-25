@@ -27,7 +27,6 @@ Open only the matching reference:
 - Kernel/test/benchmark locations: `references/kernel-repo-map.md`
 - Compiler/backend/template locations: `references/tilelang-musa-repo-map.md`
 - Cross-cutting CUDA-to-MUSA workflow notes: `references/tilelang-workflows.md`
-- SGLang/DeepSeek V4 kernel replacement, no-fallback, E2E, pass-config, and domain optimization notes: `references/sglang-deepseek-v4-workflow.md`
 - TileLang environment variables for cache, compile/debug dumps, MUSA source/ASM replacement, autotune, and perf regression output: `references/env-usage.md`
 
 ## Suite Workflow

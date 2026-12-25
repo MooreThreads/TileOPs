@@ -22,7 +22,6 @@ description: Diagnose and fix TileLang MUSA failures. Use when a TileLang MUSA k
 - Common failures to fill: `references/common-failures.md`
 - Generated-code audit TODOs: `references/generated-code-audit.md`
 - TileLang env vars for dumping MUSA source/ASM, replacing MUSAC/ASM, disabling cache, and printing compile commands: `references/env-usage.md`
-- SGLang/DeepSeek V4 clean-run failure rules, runtime-shape-to-UT backfill, generated-code inspection, and no-fallback debugging: `references/sglang-deepseek-v4-workflow.md`
 - Kernel/backend repo anchors: `references/kernel-repo-map.md`, `references/tilelang-musa-repo-map.md`
 
 ## First Response

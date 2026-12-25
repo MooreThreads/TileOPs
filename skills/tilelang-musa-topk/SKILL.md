@@ -26,7 +26,6 @@ description: Optimize and benchmark DeepSeek V4 MUSA topk kernels implemented wi
 
 ## TileLang MUSA Patterns
 
-For SGLang/DeepSeek V4 integration policy, exact/non-exact dispatch rules, clean-run criteria, and broader kernel replacement workflow, also read [references/sglang-deepseek-v4-workflow.md](references/sglang-deepseek-v4-workflow.md).
 
 Read [references/topk.md](references/topk.md) before editing topk kernels. It contains:
 

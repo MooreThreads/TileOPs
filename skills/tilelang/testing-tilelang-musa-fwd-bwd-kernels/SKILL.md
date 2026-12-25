@@ -21,7 +21,6 @@ Use the CUDA skill's structure as the target organization, adapted to MUSA:
 - Fwd/bwd detailed workflow TODO: `references/fwd-bwd-workflow.md`
 - Autograd testing TODO: `references/autograd-testing.md`
 - Layout/atomic TODO: `references/gradient-layouts.md`
-- SGLang/DeepSeek V4 runtime-shape regression backfill, no-fallback coverage, clean-run criteria, and test matrix rules: `references/sglang-deepseek-v4-workflow.md`
 
 ## Testing Rules
 

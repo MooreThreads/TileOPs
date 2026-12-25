@@ -16,7 +16,6 @@ Do not profile a kernel until a focused correctness case passes against the inte
 - Moore Perf guide to fill: `references/moore-perf-guide.md`
 - Benchmark templates to fill: `references/benchmark-templates.md`
 - TileLang env vars for cache control, compile verbosity, autotune CPU/cache controls, and perf regression JSON output: `references/env-usage.md`
-- SGLang/DeepSeek V4 benchmark reporting, E2E clean-run, dispatch-vs-runtime-vs-device-body timing, and roofline/SOL guidance: `references/sglang-deepseek-v4-workflow.md`
 
 ## Basic Measurement Pattern
 
