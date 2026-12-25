@@ -448,7 +448,9 @@ function buildChrome() {
     ['torch', env.torch],
     ['triton', env.triton],
     ['musa', toolkit(env.musa)],
-    ['tilelang', env.tilelang]
+    ['tilelang', env.tilelang],
+    ['tilelang commit', env.tilelang_commit],
+    ['mtcc commit', env.mtcc_commit]
   ].filter(([, v]) => v !== undefined && v !== null && v !== '');
   document.getElementById('chips').innerHTML = chips.map(([k, v]) =>
     `<span class="chip${k === 'branch' && src.git_dirty ? ' dirty' : ''}">${k} <b>${esc(v)}</b></span>`

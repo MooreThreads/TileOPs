@@ -653,6 +653,123 @@ def roofline_sample(device, properties, busy_ms):
     }
 
 
+def _tilelang_commit() -> str:
+    """Return the tilelang commit recorded in the installed tilelang package."""
+    try:
+        from importlib.metadata import PackageNotFoundError, version
+
+        try:
+            value = version("tilelang_musa")
+        except PackageNotFoundError:
+            try:
+                value = version("tilelang")
+            except PackageNotFoundError:
+                return ""
+    except Exception:
+        return ""
+    match = re.search(r"\.git([0-9a-fA-F]+)", value or "")
+    if match:
+        return match.group(1)[:9]
+    return ""
+
+
+def _mtcc_commit() -> str:
+    """Return the commit reported by the MUSA compiler (mcc --version)."""
+    import shutil
+    import subprocess
+
+    compiler = os.environ.get("TVM_MUSA_COMPILER") or shutil.which("mcc")
+    if not compiler:
+        return ""
+    try:
+        result = subprocess.run(
+            [compiler, "--version"], capture_output=True, text=True, timeout=30
+        )
+    except Exception:
+        return ""
+    text = (result.stdout or "") + (result.stderr or "")
+    match = re.search(r"clang version \S+ \([^\n]*? ([0-9a-fA-F]{7,40})\)", text)
+    if match:
+        return match.group(1)[:9]
+    return ""
+
+
+def _musa_toolkit_version() -> str:
+    """Return the installed MUSA toolkit version on this machine.
+
+    Prefer ``$MUSA_HOME/version.json`` (or ``/usr/local/musa/version.json``);
+    fall back to parsing ``mcc --version``.  This is the toolkit the kernels
+    actually compile against, not the version torch was built with.
+    """
+    candidates = []
+    musa_home = os.environ.get("MUSA_HOME")
+    if musa_home:
+        candidates.append(Path(musa_home) / "version.json")
+    candidates.append(Path("/usr/local/musa/version.json"))
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            toolkit = data.get("musa_toolkits") or {}
+            value = toolkit.get("version")
+            if value:
+                return str(value)
+        except Exception:
+            continue
+    import shutil
+    import subprocess
+
+    compiler = os.environ.get("TVM_MUSA_COMPILER") or shutil.which("mcc")
+    if not compiler:
+        return ""
+    try:
+        result = subprocess.run([compiler, "--version"], capture_output=True, text=True, timeout=30)
+    except Exception:
+        return ""
+    text = (result.stdout or "") + (result.stderr or "")
+    match = re.search(r"mcc version\s+(\S+)", text)
+    return match.group(1) if match else ""
+
+
+def _runtime_environment() -> dict:
+    """Collect the environment chip values for the page header."""
+    environment: dict[str, str] = {}
+    try:
+        from importlib.metadata import PackageNotFoundError, version
+
+        environment["tilelang"] = version("tilelang_musa")
+    except Exception:
+        pass
+    tilelang_commit = _tilelang_commit()
+    if tilelang_commit:
+        environment["tilelang_commit"] = tilelang_commit
+    mtcc_commit = _mtcc_commit()
+    if mtcc_commit:
+        environment["mtcc_commit"] = mtcc_commit
+    try:
+        import torch
+
+        environment.setdefault("torch", torch.__version__)
+    except Exception:
+        pass
+    musa_version = _musa_toolkit_version()
+    if not musa_version:
+        try:
+            import torch
+
+            musa_version = getattr(torch.version, "musa", "")
+        except Exception:
+            pass
+    if musa_version:
+        environment.setdefault("musa", musa_version)
+    try:
+        import triton
+
+        environment.setdefault("triton", triton.__version__)
+    except Exception:
+        pass
+    return environment
+
+
 def evaluation_payload(operators, history=None):
     root = Path(__file__).resolve().parents[2]
     report_spec = importlib.util.spec_from_file_location(
@@ -786,6 +903,7 @@ def evaluation_payload(operators, history=None):
     return {
         "generated_at": datetime.now(UTC).isoformat(),
         "source": {},
+        "environment": _runtime_environment(),
         "summary": {"ops_total": len(result)},
         "operators": result,
     }
@@ -1148,6 +1266,24 @@ function resultMetric(button) {
 }
 
 function buildChrome() {
+  const src = DATA.source || {}, env = DATA.environment || {};
+  const chips = [
+    ['run', DATA.run_id],
+    ['commit', (src.git_head || '').slice(0, 9)],
+    ['branch', src.git_branch + (src.git_dirty ? ' (dirty)' : '')],
+    ['devices', (DATA.devices || []).join(',')],
+    ['gpu', env.device_model],
+    ['torch', env.torch],
+    ['triton', env.triton],
+    ['musa', toolkit(env.musa)],
+    ['tilelang', env.tilelang],
+    ['tilelang commit', env.tilelang_commit],
+    ['mtcc commit', env.mtcc_commit]
+  ].filter(([, v]) => v !== undefined && v !== null && v !== '');
+  const chipsEl = document.getElementById('chips');
+  if (chipsEl) chipsEl.innerHTML = chips.map(([k, v]) =>
+    `<span class="chip${k === 'branch' && src.git_dirty ? ' dirty' : ''}">${k} <b>${esc(v)}</b></span>`
+  ).join('');
   results.addEventListener('click', event => {
     const button = event.target.closest('button[data-category]');
     if (!button) return;
